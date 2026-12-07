@@ -919,3 +919,5 @@ date,action,ticker,name,reason
 2026-08-11,removed,HTZ,,"derived from wiki revision diff (rev 1368913196 @ 2026-08-11, prev 2026-08-07)"
 2026-11-07,added,MSGK,,"derived from wiki revision diff (rev 1384193689 @ 2026-11-07, prev 2026-10-22)"
 2026-11-07,removed,MSGS,,"derived from wiki revision diff (rev 1384193689 @ 2026-11-07, prev 2026-10-22)"
+2026-12-07,added,TENB,,"derived from wiki revision diff (rev 1390113660 @ 2026-12-07, prev 2026-11-25)"
+2026-12-07,removed,LEG,,"derived from wiki revision diff (rev 1390113660 @ 2026-12-07, prev 2026-11-25)"

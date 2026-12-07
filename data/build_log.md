@@ -2,7 +2,7 @@
 
 # Reconciliation Report
 
-- Window: **2004-12-30 → 2026-11-30**
+- Window: **2004-12-30 → 2026-12-07**
 - Seed roster size: **495**
 - Current Wikipedia roster size: **503**
 - Roster size after walking events: **503**
@@ -14,10 +14,10 @@
 ## Invalid 'added' on existing ticker (2)
 
 - 2019-03-19  FOX
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 163: March 19, 2019 | FOX | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 165: March 19, 2019 | FOX | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
   - last applied: `2015-09-21 added: derived from seed snapshot diff`
 - 2019-03-19  FOXA
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 162: March 19, 2019 | FOXA | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 164: March 19, 2019 | FOXA | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
 
 ## Invalid 'removed' on missing ticker (4)
 
@@ -28,9 +28,9 @@
   - this event: `derived from seed snapshot diff`
   - last applied: `2005-01-03 renamed: Bootstrap-time rename: the upstream seed dataset uses the post-bankruptcy ticker LEHMQ for Lehman Brothers throughout. Rename to the period-correct LEH at start_date so PIT queries return LEH while the company was a member.`
 - 2019-03-20  TFCF
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 161: March 20, 2019 |  |  | TFCF | 21st Century Fox | 21st Century Fox's Class B shares changed ticker from FOX to TFCF effective March 19; the company was removed f`
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 163: March 20, 2019 |  |  | TFCF | 21st Century Fox | 21st Century Fox's Class B shares changed ticker from FOX to TFCF effective March 19; the company was removed f`
 - 2019-03-20  TFCFA
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 160: March 20, 2019 |  |  | TFCFA | 21st Century Fox | 21st Century Fox's Class A shares changed ticker from FOXA to TFCFA effective March 19; the company was remove`
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 162: March 20, 2019 |  |  | TFCFA | 21st Century Fox | 21st Century Fox's Class A shares changed ticker from FOXA to TFCFA effective March 19; the company was remove`
 
 ## Missing from event walk (synthetic add at start_date) (2)
 
@@ -45,7 +45,7 @@ EQR, PSKY
 
 # Reconciliation Report
 
-- Window: **2011-11-20 → 2026-11-30**
+- Window: **2011-11-20 → 2026-12-07**
 - Seed roster size: **400**
 - Current Wikipedia roster size: **400**
 - Roster size after walking events: **400**
@@ -104,7 +104,7 @@ _none_
 
 # Reconciliation Report
 
-- Window: **2021-03-31 → 2026-11-30**
+- Window: **2021-03-31 → 2026-12-07**
 - Seed roster size: **601**
 - Current Wikipedia roster size: **603**
 - Roster size after walking events: **604**
