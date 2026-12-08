@@ -95,11 +95,11 @@ def test_cli_subcommands_listed():
 def _checkout(tmp_path, monkeypatch, *, broken: str | None = None):
     """A repository checkout whose live sources are the offline test worlds."""
     import pitindex._build
-    from tests.test_build import _all_worlds, _break_gate
+    from tests.fake_sources import all_worlds, break_gate
 
-    sources, inputs = _all_worlds()
+    sources, inputs = all_worlds()
     if broken:
-        _break_gate(sources, broken)
+        break_gate(sources, broken)
     (tmp_path / "pitindex" / "data").mkdir(parents=True)
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "ticker_renames.csv").write_text("date,old_ticker,new_ticker,reason\n")
