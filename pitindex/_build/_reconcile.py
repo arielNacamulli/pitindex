@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 
 from loguru import logger as log
 
-from pitindex._dataset import Event, apply, event_order
+from .._dataset import Event, apply, event_order
 
 from ._wiki import ChangeEvent, Constituent
 

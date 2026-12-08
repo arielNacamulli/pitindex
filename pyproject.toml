@@ -62,11 +62,19 @@ packages = ["pitindex"]
 "pitindex/data/sp500_changes.csv" = "pitindex/data/sp500_changes.csv"
 "pitindex/data/sp500_current.csv" = "pitindex/data/sp500_current.csv"
 "pitindex/data/build_metadata.json" = "pitindex/data/build_metadata.json"
+# The build's local inputs, so update() works from a pip install: the curated
+# corrections and the committed revision baselines it resumes from.
+"data/ticker_renames.csv" = "pitindex/_build/inputs/ticker_renames.csv"
+"data/manual_events.csv" = "pitindex/_build/inputs/manual_events.csv"
+"data/sp400_revision_events.csv" = "pitindex/_build/inputs/sp400_revision_events.csv"
+"data/sp400_revision_state.json" = "pitindex/_build/inputs/sp400_revision_state.json"
+"data/sp600_revision_events.csv" = "pitindex/_build/inputs/sp600_revision_events.csv"
+"data/sp600_revision_state.json" = "pitindex/_build/inputs/sp600_revision_state.json"
 
 [tool.hatch.build.targets.sdist]
 include = [
     "pitindex/**",
-    "scripts/**",
+    "data/**",
     "tests/**",
     "README.md",
     "LICENSE",

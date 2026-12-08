@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from scripts._sec import correct_ciks
-from scripts._wiki import Constituent
+from pitindex._build._sec import correct_ciks
+from pitindex._build._wiki import Constituent
 
 
 def c(ticker, cik):

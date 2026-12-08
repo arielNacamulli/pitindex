@@ -78,8 +78,11 @@ fully-densified daily history. To obtain a per-trading-day view, iterate
 
 Re-runs the build pipeline against current upstream sources and writes
 the result into `~/.cache/pitindex/`, taking precedence over the bundled
-data on subsequent calls. Pass `force=True` to bypass the 24-hour cache
-freshness check.
+data on subsequent calls. It needs the `[build]` extra and starts from
+the curated corrections and revision baselines shipped with the release.
+All or nothing: if an index fails its reconciliation gate, the cache is
+left as it was and a `RuntimeError` points at the build log. Pass
+`force=True` to bypass the 24-hour cache freshness check.
 
 ### `info()`
 
@@ -120,7 +123,7 @@ the cron run?") and the user-side ("did the user remember to upgrade?").
 
 ## How the data is built
 
-The build pipeline (`python -m scripts.build_dataset`) combines free
+The build pipeline (`pitindex build`, run from a checkout) combines free
 public sources, in order of trust. See `DESIGN.md` for the full
 rationale behind each choice.
 
@@ -173,8 +176,8 @@ Every build runs a per-index **reconciliation gate**: the seed roster is
 walked forward through the merged event log and compared against the
 current Wikipedia roster. If the resulting diff exceeds 5% of the
 current roster, the build fails loud rather than shipping
-silently-corrupt data. The full reconciliation report lands in
-`data/build_log.md`.
+silently-corrupt data, and writes nothing until every index has passed.
+The full reconciliation report lands in `data/build_log.md`.
 
 ## Limitations
 
@@ -213,7 +216,7 @@ date,old_ticker,new_ticker,reason
 2024-09-12,BLL,BALL,Ball Corporation ticker change.
 ```
 
-Then re-run `python -m scripts.build_dataset` and commit the regenerated
+Then re-run `pitindex build` and commit the regenerated
 files in `pitindex/data/`. The same applies to `data/manual_events.csv`
 for genuine add/remove events that neither upstream captures.
 

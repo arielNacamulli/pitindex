@@ -1,9 +1,4 @@
-"""Build the shipped data files for ``pitindex``.
-
-Run from the repository root:
-
-    python -m scripts.build_dataset                 # all indices
-    python -m scripts.build_dataset --index sp400   # one index
+"""The build pipeline: sources in, a committed dataset out.
 
 The build has two steps, and only the second one writes:
 
@@ -24,16 +19,15 @@ files, revision baseline and metadata section exactly as they were. The
 reconciliation reports land in the destination's ``build_log.md`` either
 way.
 
-Exit codes of ``main``: 0 = every requested index built; 2 = an index
-failed reconciliation (or, with ``--keep-going``, failed at all).
+Two destinations exist: a repository checkout (``pitindex build``, what
+the weekly refresh commits) and the user cache (:func:`refresh`, behind
+``pitindex.update()``).
 """
 
 from __future__ import annotations
 
-import argparse
 import datetime as dt
 import json
-import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,8 +35,8 @@ from urllib.parse import unquote
 
 from loguru import logger as log
 
-from pitindex._dataset import METADATA_FILE, CurrentEntry, IndexData, write_index
-from pitindex._registry import SPECS, IndexSpec
+from .._dataset import METADATA_FILE, CurrentEntry, IndexData, write_index
+from .._registry import PHYSICAL_INDICES, SPECS, IndexSpec
 
 from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
 from ._reconcile import ReconciliationError, ReconciliationReport
@@ -50,13 +44,6 @@ from ._sources import LiveSources, Sources
 from ._wiki import ChangeEvent, Constituent
 from ._wikirev import RevisionBaseline
 
-LOG_FMT = (
-    "<green>{time:YYYY-MM-DD HH:mm:ss}</green> "
-    "<level>{level:<7}</level> "
-    "<cyan>{name}</cyan> :: <level>{message}</level>"
-)
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
 RENAMES_FILE = "ticker_renames.csv"
 MANUAL_FILE = "manual_events.csv"
 LOG_FILE = "build_log.md"
@@ -104,10 +91,39 @@ class Destination:
 
     @classmethod
     def checkout(cls, root: Path) -> Destination:
-        """The committed layout of a repository checkout."""
+        """The committed layout of a repository checkout; ValueError if ``root`` is not one."""
+        if not (is_checkout(root)):
+            raise ValueError(
+                f"{root} is not a pitindex checkout (no pitindex/data/ and data/{RENAMES_FILE})."
+            )
         return cls(
             data_dir=root / "pitindex" / "data", baseline_dir=root / "data", log_path=root / "data" / LOG_FILE
         )
+
+    @classmethod
+    def cache(cls, cache_dir: Path) -> Destination:
+        """A user cache: dataset, metadata and log, no baselines (a refresh resumes from the shipped one)."""
+        return cls(data_dir=cache_dir, baseline_dir=None, log_path=cache_dir / LOG_FILE)
+
+
+def is_checkout(root: Path) -> bool:
+    return (root / "pitindex" / "data").is_dir() and (root / "data" / RENAMES_FILE).is_file()
+
+
+def shipped_inputs() -> Path:
+    """The curated CSVs and revision baselines this installation was released with.
+
+    A wheel carries them under ``pitindex/_build/inputs/`` (force-included
+    from the repository's ``data/``); a checkout or editable install reads
+    ``data/`` itself.
+    """
+    here = Path(__file__).resolve().parent
+    if (here / "inputs" / RENAMES_FILE).is_file():
+        return here / "inputs"
+    root = here.parent.parent
+    if is_checkout(root):
+        return root / "data"
+    raise RuntimeError(f"No build inputs found under {here / 'inputs'} or {root / 'data'}.")
 
 
 @dataclass(frozen=True)
@@ -416,41 +432,16 @@ def run(
     return tuple(failed)
 
 
-def _setup_logging(verbose: bool) -> None:
-    log.remove()
-    log.add(sys.stderr, format=LOG_FMT, level="DEBUG" if verbose else "INFO", colorize=True)
+def refresh(cache_dir: Path, *, sources: Sources | None = None, inputs: Inputs | None = None) -> None:
+    """Rebuild every index into ``cache_dir`` (what ``pitindex.update()`` runs).
 
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build pitindex data files.")
-    parser.add_argument(
-        "--index",
-        default="all",
-        choices=["all", *SPECS],
-        help="Which index to build (default: %(default)s).",
-    )
-    parser.add_argument(
-        "--max-diff-ratio", type=float, default=0.05, help="Reconciliation tolerance (default: %(default)s)."
-    )
-    parser.add_argument(
-        "--keep-going",
-        action="store_true",
-        help="Build the remaining indices when one fails, keeping the failed one's previous data (exit 2).",
-    )
-    parser.add_argument("-v", "--verbose", action="store_true")
-    args = parser.parse_args(argv)
-    _setup_logging(args.verbose)
-
-    failed = run(
-        list(SPECS) if args.index == "all" else [args.index],
-        LiveSources(),
-        Inputs.load(REPO_ROOT / "data"),
-        Destination.checkout(REPO_ROOT),
-        keep_going=args.keep_going,
-        max_diff_ratio=args.max_diff_ratio,
-    )
-    return 2 if failed else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    Starts from the shipped inputs and the live sources unless given
+    others. All or nothing: when an index fails, the cache is left as it
+    was and ``RuntimeError`` names the failures and the build log.
+    """
+    dest = Destination.cache(cache_dir)
+    failed = run(PHYSICAL_INDICES, sources or LiveSources(), inputs or Inputs.load(shipped_inputs()), dest)
+    if failed:
+        raise RuntimeError(
+            f"Could not rebuild {', '.join(failed)}; the cache was left as it was. See {dest.log_path}."
+        )

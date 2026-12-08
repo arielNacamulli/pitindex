@@ -32,7 +32,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from loguru import logger as log
 
-from pitindex._registry import IndexSpec
+from .._registry import IndexSpec
 
 from ._sources import Sources
 from ._wiki import ChangeEvent, parse_constituents_table

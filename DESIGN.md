@@ -278,3 +278,40 @@ the gate, the dedupe, the revision diffs and the loaders had no test.
   window is an I/O error midway through `commit`.
 - *Keep `--cached-html/--cached-changes-html/--cached-seed`*: they only
   ever reached sp500. Offline builds go through a `Sources` adapter.
+
+## 10. The build ships inside the package (2026-12-08)
+
+**Decision:** the pipeline moves from the top-level `scripts/` to
+`pitindex/_build/`, and the wheel force-includes the build's local
+inputs from `data/` — `ticker_renames.csv`, `manual_events.csv` and the
+sp400/sp600 revision baselines — under `pitindex/_build/inputs/`. The
+repository keeps `data/` as their only committed home; `shipped_inputs()`
+reads the wheel copy when installed and `data/` in a checkout.
+`pitindex build` (run from a checkout, `--repo` otherwise) is the one
+build entrypoint, `--keep-going` included, and the weekly refresh calls
+it; `python -m scripts.build_dataset` is gone.
+
+`pitindex.update()` rebuilds every index into the user cache from the
+shipped inputs, all or nothing, and does not persist revision baselines
+there: each refresh resumes from the release's baseline, which is a few
+monthly samples behind at most.
+
+**Why:** the wheel shipped only `pitindex/`, so `update()` and
+`pitindex build` failed for every pip user — the README sold `update()`
+anyway. Shipping the inputs matters as much as shipping the code: without
+the baselines, a refresh would re-render 15 years of page revisions and
+derive a different seed than the release.
+
+**Runtime stays network-free:** nothing outside `pitindex/_build/`
+imports it; `update()` and `pitindex build` import it on demand and turn
+a missing `[build]` dependency into an install hint. A test checks that
+queries load no build module.
+
+**Alternatives discarded:**
+- *Package `scripts` as a second top-level package*: squats a generic
+  name in every user's site-packages.
+- *Move `data/` into the package*: one copy instead of a force-include,
+  but it moves the files contributors edit and the weekly refresh
+  commits; left for Ariel to decide.
+- *Persist baselines in the cache*: faster repeated refreshes, but a
+  cache baseline can outlive an upgrade and diverge from the shipped one.

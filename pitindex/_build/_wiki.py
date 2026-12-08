@@ -237,7 +237,10 @@ def parse_constituents_table(table: Tag) -> list[Constituent]:
     CIK/GICS/date-added are optional (the S&P 400 page has no CIK column and
     pre-2021 revisions of the 400/600 pages lack the stable table id)."""
     # Map header text -> column index
-    header_cells = table.find("tr").find_all(["th", "td"])
+    header_row = table.find("tr")
+    if header_row is None:
+        raise RuntimeError("Constituents table has no rows.")
+    header_cells = header_row.find_all(["th", "td"])
     headers = [_cell_text(c).lower() for c in header_cells]
 
     def col(*needles: str) -> int | None:
@@ -270,8 +273,8 @@ def parse_constituents_table(table: Tag) -> list[Constituent]:
         if not ticker:
             continue
         name = _cell_text(cells[idx_security])
-        cik = _cell_text(cells[idx_cik]) if idx_cik is not None else ""
-        cik = cik.lstrip("0") or None  # store unpadded; pad on output
+        cik_text = _cell_text(cells[idx_cik]) if idx_cik is not None else ""
+        cik = cik_text.lstrip("0") or None  # store unpadded; pad on output
         if cik is not None and not cik.isdigit():
             cik = None
         sector = _cell_text(cells[idx_sector]) if idx_sector is not None else None

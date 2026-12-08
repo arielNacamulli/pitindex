@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from scripts._wiki import parse_changes, parse_current_constituents
+from pitindex._build._wiki import parse_changes, parse_current_constituents
 
 CONSTITUENTS_ROWS = """
   <tr><th>Symbol</th><th>Security</th><th>GICS Sector</th>
@@ -119,8 +119,8 @@ def test_events_record_their_source_row():
 def test_duplicate_shows_both_copies_in_report():
     import datetime as dt
 
-    from scripts._reconcile import ReconciliationError, reconcile, render_report_md
-    from scripts._wiki import ChangeEvent
+    from pitindex._build._reconcile import ReconciliationError, reconcile, render_report_md
+    from pitindex._build._wiki import ChangeEvent
 
     events = [
         ChangeEvent("2015-07-08", "added", "JACK", None, None, source="Historical · row 7"),

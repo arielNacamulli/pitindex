@@ -39,7 +39,7 @@ jobs:
           # others. It keeps its previous data and the build exits 2, which we
           # record here and turn into a red run once the rest is committed.
           set +e
-          python -m scripts.build_dataset -v --keep-going
+          pitindex build -v --keep-going
           rc=$?
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"

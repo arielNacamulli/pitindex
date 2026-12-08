@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 from typing import Literal
 
 import click
 import pandas as pd
+from loguru import logger
 
 from . import (
     __version__,
@@ -21,6 +23,7 @@ from . import (
     info,
     update,
 )
+from ._api import _import_build
 from ._registry import ALL_INDICES, PHYSICAL_INDICES
 
 OutputFormat = Literal["table", "json", "csv"]
@@ -129,6 +132,7 @@ def cmd_history(index: str, start: str, end: str, fmt: str) -> None:
 @click.option("--force", is_flag=True, default=False, help="Bypass the 24h cache freshness check.")
 def cmd_update(force: bool) -> None:
     """Rebuild the local data cache from upstream sources."""
+    _setup_logging(verbose=False)
     try:
         meta = update(force=force)
     except RuntimeError as exc:
@@ -147,36 +151,70 @@ def cmd_update(force: bool) -> None:
     help="Which index to (re)build.",
 )
 @click.option(
-    "--max-diff-ratio",
-    type=float,
-    default=None,
-    help="Override the reconciliation tolerance (default 0.05).",
+    "--max-diff-ratio", type=float, default=0.05, show_default=True, help="Reconciliation tolerance."
+)
+@click.option(
+    "--keep-going",
+    is_flag=True,
+    default=False,
+    help="When an index fails, still commit the others; it keeps its previous data.",
+)
+@click.option(
+    "--repo",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=".",
+    show_default=True,
+    help="The repository checkout to rebuild.",
 )
 @click.option("-v", "--verbose", is_flag=True, default=False)
-def cmd_build(index: str, max_diff_ratio: float | None, verbose: bool) -> None:
-    """Run the full build pipeline against live upstream sources.
+@click.pass_context
+def cmd_build(
+    ctx: click.Context, index: str, max_diff_ratio: float, keep_going: bool, repo: Path, verbose: bool
+) -> None:
+    """Rebuild a repository checkout's dataset from the live upstream sources.
 
-    Writes the regenerated CSVs into ``pitindex/data/`` (the in-repo
-    location, not the user cache) so the result is committable. Use
-    ``pitindex update`` instead for a per-user cache refresh.
+    Writes ``pitindex/data/`` and, under ``data/``, the revision baselines
+    and ``build_log.md`` — only once the reconciliation gates have passed —
+    so the result is committable. Exits 2 when an index fails (see the
+    build log). To refresh your own copy of the data, use
+    ``pitindex update``.
     """
     try:
-        # Deferred: scripts/ is an optional build-time package not present
-        # when only runtime extras are installed.
-        from scripts import build_dataset  # noqa: PLC0415
-    except ImportError as exc:  # pragma: no cover - exercised only without the build extra
+        build = _import_build()
+    except RuntimeError as exc:  # pragma: no cover - exercised only without the build extra
+        raise click.ClickException(str(exc)) from exc
+    root = repo.resolve()
+    try:
+        dest = build.Destination.checkout(root)
+    except ValueError as exc:
         raise click.ClickException(
-            "The build pipeline requires the [build] extra. Install with: pip install 'pitindex[build]'"
+            f"{exc} Run it from the repository root or pass --repo; `pitindex update` refreshes your local data."
         ) from exc
+    _setup_logging(verbose)
+    failed = build.run(
+        list(PHYSICAL_INDICES) if index == "all" else [index],
+        build.LiveSources(),
+        build.Inputs.load(root / "data"),
+        dest,
+        keep_going=keep_going,
+        max_diff_ratio=max_diff_ratio,
+    )
+    if failed:
+        kept = "kept their previous data" if keep_going else "nothing was written"
+        click.echo(f"Build incomplete: {', '.join(failed)} failed, {kept}. See {dest.log_path}.", err=True)
+        ctx.exit(2)
 
-    argv: list[str] = ["--index", index]
-    if max_diff_ratio is not None:
-        argv += ["--max-diff-ratio", str(max_diff_ratio)]
-    if verbose:
-        argv += ["-v"]
-    rc = build_dataset.main(argv)
-    if rc != 0:
-        raise click.ClickException(f"Build failed with exit code {rc}.")
+
+_LOG_FORMAT = (
+    "<green>{time:YYYY-MM-DD HH:mm:ss}</green> "
+    "<level>{level:<7}</level> "
+    "<cyan>{name}</cyan> :: <level>{message}</level>"
+)
+
+
+def _setup_logging(verbose: bool) -> None:
+    logger.remove()
+    logger.add(sys.stderr, format=_LOG_FORMAT, level="DEBUG" if verbose else "INFO", colorize=True)
 
 
 if __name__ == "__main__":  # pragma: no cover

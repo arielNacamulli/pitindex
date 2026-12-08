@@ -15,12 +15,19 @@ from pathlib import Path
 
 import pytest
 
+from pitindex._build import (
+    Destination,
+    Inputs,
+    ReconciliationError,
+    RevisionBaseline,
+    RevisionSample,
+    build_index,
+    refresh,
+    run,
+)
+from pitindex._build._wiki import ChangeEvent
 from pitindex._dataset import read_index, roster_at
 from pitindex._registry import PHYSICAL_INDICES, SPECS
-from scripts._reconcile import ReconciliationError
-from scripts._wiki import ChangeEvent
-from scripts._wikirev import RevisionBaseline, RevisionSample
-from scripts.build_dataset import Destination, Inputs, build_index, run
 from tests.fake_sources import FakeSources, changes_page, roster_page, seed_csv
 
 REPO = Path(__file__).resolve().parent.parent
@@ -113,7 +120,7 @@ WORLDS = {"sp500": sp500_world, "sp400": sp400_world, "sp600": sp600_world}
 
 
 def _roster_on_page(sources: FakeSources, key: str) -> set[str]:
-    from scripts._wiki import parse_current_constituents
+    from pitindex._build._wiki import parse_current_constituents
 
     return {c.ticker for c in parse_current_constituents(sources.pages[SPECS[key].wiki_url])}
 
@@ -397,6 +404,34 @@ def test_without_a_baseline_dir_no_revision_baseline_is_written(tmp_path):
     dest = _destination(tmp_path, baselines=False)
     assert run(PHYSICAL_INDICES, sources, inputs, dest, today=TODAY, built_at=NOW) == ()
     assert not list(tmp_path.rglob("*_revision_*"))
+
+
+def test_refresh_rebuilds_the_cache_and_nothing_else(tmp_path):
+    sources, inputs = _all_worlds()
+    cache = tmp_path / "cache"
+
+    refresh(cache, sources=sources, inputs=inputs)
+
+    names = {p.name for p in cache.iterdir()}
+    assert names == {
+        *(f"{k}_{kind}.csv" for k in PHYSICAL_INDICES for kind in ("seed", "changes", "current")),
+        "build_metadata.json",
+        "build_log.md",
+    }  # no revision baselines: the next refresh resumes from the shipped ones
+    assert [p.name for p in tmp_path.iterdir()] == ["cache"]
+
+
+def test_a_failed_refresh_leaves_the_cache_as_it_was(tmp_path):
+    sources, inputs = _all_worlds()
+    cache = tmp_path / "cache"
+    refresh(cache, sources=sources, inputs=inputs)
+    before = {n: b for n, b in _files(cache).items() if n != "build_log.md"}
+
+    _break_gate(sources, "sp600")
+    with pytest.raises(RuntimeError, match=r"sp600.*cache was left as it was"):
+        refresh(cache, sources=sources, inputs=inputs)
+
+    assert {n: b for n, b in _files(cache).items() if n != "build_log.md"} == before
 
 
 # --- inputs ------------------------------------------------------------------------

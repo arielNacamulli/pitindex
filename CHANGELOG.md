@@ -15,9 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pitindex.update()` run from a checkout no longer rewrites the
   repository's `data/build_log.md`; it writes only to the user cache,
   and leaves the cache untouched when an index fails.
+- `pitindex.update()` and `pitindex build` work from a pip install
+  (with the `[build]` extra): the build pipeline and its curated inputs
+  and revision baselines now ship in the wheel. Without the extra they
+  say how to install it; queries still import no build dependency.
+
+### Changed
+- The build pipeline moved from `scripts/` to `pitindex/_build/`;
+  `pitindex build` replaces `python -m scripts.build_dataset` and gains
+  `--keep-going` and `--repo`. It refuses a directory that is not a
+  pitindex checkout, and exits 2 (was 1) when an index fails its gate.
 
 ### Removed
-- `scripts.build_dataset --cached-html/--cached-changes-html/--cached-seed`:
+- `python -m scripts.build_dataset --cached-html/--cached-changes-html/--cached-seed`:
   sp500-only offline hooks. Offline builds of any index go through an
   injected sources adapter (see `tests/fake_sources.py`).
 

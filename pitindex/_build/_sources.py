@@ -63,9 +63,11 @@ class LiveSources:
         self._timeout = timeout
         self._sec_map: dict[str, str] | None = None
 
-    def _get(self, url: str, *, user_agent: str = USER_AGENT, timeout: int | None = None, **params):
+    def _get(
+        self, url: str, params: dict | None = None, *, user_agent: str = USER_AGENT, timeout: int | None = None
+    ) -> requests.Response:
         r = requests.get(
-            url, params=params or None, headers={"User-Agent": user_agent}, timeout=timeout or self._timeout
+            url, params=params, headers={"User-Agent": user_agent}, timeout=timeout or self._timeout
         )
         r.raise_for_status()
         return r
@@ -79,15 +81,17 @@ class LiveSources:
         while True:
             j = self._get(
                 WIKI_API,
-                action="query",
-                prop="revisions",
-                titles=title,
-                rvprop="ids|timestamp",
-                rvlimit=500,
-                rvdir="newer",
-                format="json",
-                formatversion=2,
-                **cont,
+                {
+                    "action": "query",
+                    "prop": "revisions",
+                    "titles": title,
+                    "rvprop": "ids|timestamp",
+                    "rvlimit": 500,
+                    "rvdir": "newer",
+                    "format": "json",
+                    "formatversion": 2,
+                    **cont,
+                },
             ).json()
             out += [(rev["revid"], rev["timestamp"]) for rev in j["query"]["pages"][0].get("revisions", [])]
             cont = j.get("continue") or {}
@@ -96,7 +100,8 @@ class LiveSources:
 
     def revision_html(self, revid: int) -> str | None:
         time.sleep(_REVISION_PAUSE_S)
-        j = self._get(WIKI_API, timeout=60, action="parse", oldid=revid, prop="text", format="json").json()
+        params = {"action": "parse", "oldid": revid, "prop": "text", "format": "json"}
+        j = self._get(WIKI_API, params, timeout=60).json()
         if "error" in j:
             return None
         return j["parse"]["text"]["*"]

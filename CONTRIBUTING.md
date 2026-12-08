@@ -21,8 +21,8 @@ pre-commit install
 ## Running the gates locally
 
 ```bash
-ruff check pitindex scripts tests
-ruff format --check pitindex scripts tests
+ruff check pitindex tests
+ruff format --check pitindex tests
 mypy pitindex
 pytest -v
 pytest --cov=pitindex --cov-report=term-missing
@@ -33,14 +33,17 @@ pytest --cov=pitindex --cov-report=term-missing
 ## Rebuilding the dataset locally
 
 ```bash
-python -m scripts.build_dataset -v
+pitindex build -v                  # from the repository root
+pitindex build --index sp400 -v    # one index
 ```
 
 This downloads the upstream Wikipedia HTML and the `fja05680/sp500`
 seed CSV, applies the curated overrides under `data/`, runs the
-reconciliation gate, and writes the four files in `pitindex/data/`. If
-the build fails (`diff_ratio > 5%`) inspect `data/build_log.md` for the
-specific deltas — typically one of the following pull requests fixes it.
+reconciliation gate, and — only once every gate has passed — writes the
+files in `pitindex/data/` and the revision baselines under `data/`. If
+the build fails (`diff_ratio > 5%`, exit code 2) nothing is written:
+inspect `data/build_log.md` for the specific deltas — typically one of
+the following pull requests fixes it.
 
 ## Common contributions
 

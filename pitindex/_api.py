@@ -28,7 +28,7 @@ import pandas as pd
 
 from . import _loader
 from ._dataset import CurrentEntry, Event, roster_at
-from ._registry import COMPOSITE_INDICES, PHYSICAL_INDICES, validate_index
+from ._registry import COMPOSITE_INDICES, validate_index
 
 log = logging.getLogger(__name__)
 
@@ -378,13 +378,35 @@ class PitIndex:
         return _index(self.index).coverage_end
 
 
+_BUILD_DEPENDENCIES = {"requests", "bs4", "lxml"}
+
+
+def _import_build():
+    """The build package (``pitindex._build``), imported on demand.
+
+    It needs the ``[build]`` extra; a top-level import would force those
+    dependencies on every consumer of the library.
+    """
+    try:
+        from . import _build  # noqa: PLC0415
+    except ImportError as exc:
+        if exc.name not in _BUILD_DEPENDENCIES:
+            raise
+        raise RuntimeError(
+            "Rebuilding the data needs the build extras. Install with: pip install 'pitindex[build]'"
+        ) from exc
+    return _build
+
+
 def update(*, force: bool = False) -> dict:
     """Refresh the local data cache from upstream sources.
 
     Runs the same build pipeline used to ship the package and writes the
     output to ``~/.cache/pitindex`` so that subsequent calls pick up the
     fresher data without reinstalling. Requires the ``[build]`` extra
-    (``pip install pitindex[build]``).
+    (``pip install pitindex[build]``). All or nothing: if any index fails
+    its reconciliation gate, the cache is left as it was and
+    ``RuntimeError`` points at the build log in the cache directory.
 
     Parameters
     ----------
@@ -396,17 +418,7 @@ def update(*, force: bool = False) -> dict:
     dict
         The build metadata for the freshly-built dataset.
     """
-    # Deferred imports: ``scripts`` is an optional build-time package that is
-    # absent when only the runtime extras are installed; ``json`` is local to
-    # this fallback path. Top-level imports would force the dependency on
-    # every consumer of the library.
-    try:
-        from scripts import build_dataset  # noqa: PLC0415
-    except ImportError as exc:
-        raise RuntimeError(
-            "pitindex.update() requires the build extras. Install with: pip install 'pitindex[build]'"
-        ) from exc
-
+    build = _import_build()
     cache = _loader.USER_CACHE
     cache.mkdir(parents=True, exist_ok=True)
     metadata_path = cache / "build_metadata.json"
@@ -422,20 +434,7 @@ def update(*, force: bool = False) -> dict:
         except OSError:
             pass
 
-    # Everything lands in the cache: the dataset, its metadata and the build
-    # log. Revision baselines are not persisted there — each refresh resumes
-    # from the shipped one, a few monthly samples at most.
-    dest = build_dataset.Destination(data_dir=cache, baseline_dir=None, log_path=cache / "build_log.md")
-    failed = build_dataset.run(
-        PHYSICAL_INDICES,
-        build_dataset.LiveSources(),
-        build_dataset.Inputs.load(build_dataset.REPO_ROOT / "data"),
-        dest,
-    )
-    if failed:
-        raise RuntimeError(
-            f"update() could not rebuild {', '.join(failed)}; the cache was left as it was. See {dest.log_path}."
-        )
+    build.refresh(cache)
     _index.cache_clear()
     return info()
 
