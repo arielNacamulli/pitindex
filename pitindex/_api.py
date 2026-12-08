@@ -27,6 +27,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from . import _loader
+from ._dataset import CurrentEntry, Event, roster_at
 from ._registry import COMPOSITE_INDICES, validate_index
 
 log = logging.getLogger(__name__)
@@ -68,9 +69,9 @@ class _Index:
         self,
         key: str,
         seed_date: dt.date,
-        seed: set[str],
-        events: list[_loader.Event],
-        current_by_ticker: dict[str, _loader.CurrentEntry],
+        seed: frozenset[str],
+        events: tuple[Event, ...],
+        current_by_ticker: dict[str, CurrentEntry],
         name_by_ticker: dict[str, str],
         metadata: dict,
     ):
@@ -84,19 +85,17 @@ class _Index:
 
     @classmethod
     def load(cls, key: str = "sp500") -> _Index:
-        seed_date, seed = _loader.load_seed(key)
-        events = _loader.load_events(key)
-        current = _loader.load_current(key)
-        current_by_ticker = {c.ticker: c for c in current}
+        data = _loader.load_index(key)
+        current_by_ticker = {c.ticker: c for c in data.current}
         # Best-effort name lookup: prefer current name, fall back to name
         # captured in a change event when the ticker has since left.
-        name_by_ticker: dict[str, str] = {c.ticker: c.name for c in current}
-        for e in events:
+        name_by_ticker: dict[str, str] = {c.ticker: c.name for c in data.current}
+        for e in data.events:
             if e.ticker not in name_by_ticker and e.name:
                 name_by_ticker[e.ticker] = e.name
         metadata = _index_metadata(_loader.load_metadata(), key)
         _maybe_warn_stale(metadata)
-        return cls(key, seed_date, seed, events, current_by_ticker, name_by_ticker, metadata)
+        return cls(key, data.seed_date, data.seed, data.events, current_by_ticker, name_by_ticker, metadata)
 
     @property
     def coverage_start(self) -> dt.date:
@@ -112,15 +111,7 @@ class _Index:
                 f"as_of={as_of.isoformat()} is before seed coverage for {self.key} "
                 f"({self.seed_date.isoformat()}). pitindex does not extrapolate."
             )
-        roster = set(self.seed)
-        for ev in self.events:
-            if ev.date > as_of:
-                break
-            if ev.action == "added":
-                roster.add(ev.ticker)
-            elif ev.action == "removed":
-                roster.discard(ev.ticker)
-        return roster
+        return roster_at(self.seed, self.events, as_of)
 
     def to_frame(self, as_of: dt.date, tickers: Iterable[str]) -> pd.DataFrame:
         rows = []

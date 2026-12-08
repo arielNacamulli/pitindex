@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 
 from loguru import logger as log
 
+from pitindex._dataset import Event, apply, event_order
+
 from ._wiki import ChangeEvent, Constituent
 
 
@@ -59,16 +61,15 @@ def reconcile(
     *,
     end_date: dt.date | None = None,
     max_diff_ratio: float = 0.05,
-) -> tuple[list[ChangeEvent], ReconciliationReport]:
+) -> tuple[list[Event], ReconciliationReport]:
     end_date = end_date or dt.date.today()
     current_set = {c.ticker for c in current}
 
     # Filter to events within the window we care about
-    in_window = [e for e in events if start_date.isoformat() <= e.date <= end_date.isoformat()]
-    _prio = {"removed": 0, "renamed": 1, "added": 2}
-    in_window.sort(key=lambda e: (e.date, _prio.get(e.action, 3)))
-    # Process removals before renames before additions on the same day so
-    # a same-day ticker reuse (rare but possible) does not collide.
+    in_window = sorted(
+        (e for e in events if start_date.isoformat() <= e.date <= end_date.isoformat()),
+        key=event_order,
+    )
 
     roster = set(seed_roster)
     report = ReconciliationReport(
@@ -79,7 +80,7 @@ def reconcile(
         final_size_after_events=0,
     )
 
-    cleaned: list[ChangeEvent] = []
+    cleaned: list[Event] = []
     # Last applied event per ticker: quoted next to an anomaly, so a
     # duplicate shows both copies in the report.
     last_applied: dict[str, ChangeEvent] = {}
@@ -91,56 +92,32 @@ def reconcile(
             if ev.ticker not in roster or not ev.new_ticker:
                 report.renames_skipped += 1
                 continue
-            roster.discard(ev.ticker)
-            roster.add(ev.new_ticker)
+            apply(roster, "removed", ev.ticker)
+            apply(roster, "added", ev.new_ticker)
             last_applied[ev.ticker] = last_applied[ev.new_ticker] = ev
             report.renames_applied += 1
-            # Emit as a removed/added pair so the shipped CSV schema (and
-            # the runtime walk) stay unchanged.
+            # Emit as a removed/added pair: the shipped log has no renames.
             suffix = f": {ev.reason}" if ev.reason else ""
-            cleaned.append(
-                ChangeEvent(
-                    date=ev.date,
-                    action="removed",
-                    ticker=ev.ticker,
-                    name=ev.name,
-                    reason=f"rename → {ev.new_ticker}{suffix}",
-                )
-            )
-            cleaned.append(
-                ChangeEvent(
-                    date=ev.date,
-                    action="added",
-                    ticker=ev.new_ticker,
-                    name=ev.name,
-                    reason=f"rename ← {ev.ticker}{suffix}",
-                )
-            )
+            day = dt.date.fromisoformat(ev.date)
+            cleaned.append(Event(day, "removed", ev.ticker, ev.name, f"rename → {ev.new_ticker}{suffix}"))
+            cleaned.append(Event(day, "added", ev.new_ticker, ev.name, f"rename ← {ev.ticker}{suffix}"))
             continue
-        if ev.action == "added":
-            if ev.ticker in roster:
-                # A fill confirming a ticker the walk already holds is the
-                # expected consequence of wiki-page lag, not an anomaly.
-                if ev.origin == "fill":
-                    report.fill_noops += 1
-                else:
-                    report.invalid_add_existing.append(_anomaly(ev, last_applied.get(ev.ticker)))
-                # Skip: keeping it would inflate the roster phantom-style
-                continue
-            roster.add(ev.ticker)
-        elif ev.action == "removed":
-            if ev.ticker not in roster:
-                if ev.origin == "fill":
-                    report.fill_noops += 1
-                else:
-                    report.invalid_remove_missing.append(_anomaly(ev, last_applied.get(ev.ticker)))
-                continue
-            roster.discard(ev.ticker)
-        else:
+        if ev.action not in {"added", "removed"}:
             log.warning("Unknown action {!r} at {}, skipping", ev.action, ev.date)
             continue
+        if not apply(roster, ev.action, ev.ticker):
+            # Skipped: keeping it would inflate (or hollow out) the roster.
+            # A fill confirming state the walk already holds is the expected
+            # consequence of wiki-page lag, not an anomaly.
+            if ev.origin == "fill":
+                report.fill_noops += 1
+            elif ev.action == "added":
+                report.invalid_add_existing.append(_anomaly(ev, last_applied.get(ev.ticker)))
+            else:
+                report.invalid_remove_missing.append(_anomaly(ev, last_applied.get(ev.ticker)))
+            continue
         last_applied[ev.ticker] = ev
-        cleaned.append(ev)
+        cleaned.append(Event(dt.date.fromisoformat(ev.date), ev.action, ev.ticker, ev.name, ev.reason))
 
     report.final_size_after_events = len(roster)
 
@@ -157,36 +134,34 @@ def reconcile(
     #     pre-window admissions).
     #   * For tickers extra in the walk: insert a 'removed' event at end_date
     #     (we know they were members at some point and aren't anymore).
-    synthetic_date_add = start_date.isoformat()
-    synthetic_date_rem = end_date.isoformat()
 
     # Map tickers to names from current roster for nicer output
     name_by_ticker = {c.ticker: c.name for c in current}
 
     for t in missing:
         cleaned.append(
-            ChangeEvent(
-                date=synthetic_date_add,
-                action="added",
-                ticker=t,
-                name=name_by_ticker.get(t),
-                reason="reconciliation: present in current roster, absent from event walk",
+            Event(
+                start_date,
+                "added",
+                t,
+                name_by_ticker.get(t),
+                "reconciliation: present in current roster, absent from event walk",
             )
         )
         report.synthetic_events_added += 1
     for t in extra:
         cleaned.append(
-            ChangeEvent(
-                date=synthetic_date_rem,
-                action="removed",
-                ticker=t,
-                name=None,
-                reason="reconciliation: absent from current roster, present after event walk",
+            Event(
+                end_date,
+                "removed",
+                t,
+                None,
+                "reconciliation: absent from current roster, present after event walk",
             )
         )
         report.synthetic_events_added += 1
 
-    cleaned.sort(key=lambda e: (e.date, 0 if e.action == "removed" else 1, e.ticker))
+    cleaned.sort(key=event_order)
 
     # Diff ratio against current roster
     diff_n = len(missing) + len(extra) + len(report.invalid_add_existing) + len(report.invalid_remove_missing)

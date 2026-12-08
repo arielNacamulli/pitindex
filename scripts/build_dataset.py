@@ -30,7 +30,6 @@ and metadata section exactly as they were, still exiting 2.
 from __future__ import annotations
 
 import argparse
-import csv
 import datetime as dt
 import functools
 import json
@@ -39,6 +38,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from loguru import logger as log
+
+from pitindex._dataset import CurrentEntry, IndexData, write_index
 
 from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
 from ._indices import SPECS, IndexSpec
@@ -71,41 +72,26 @@ def _setup_logging(verbose: bool) -> None:
     )
 
 
-def _write_seed_csv(path: Path, effective_date: dt.date, tickers: set[str] | frozenset[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["effective_date", "ticker"])
-        for t in sorted(tickers):
-            w.writerow([effective_date.isoformat(), t])
+def _current_entries(current: list[_wiki.Constituent]) -> tuple[CurrentEntry, ...]:
+    return tuple(
+        CurrentEntry(
+            ticker=c.ticker,
+            name=c.name,
+            cik=c.cik.zfill(10) if c.cik else None,
+            gics_sector=c.gics_sector,
+            gics_sub_industry=c.gics_sub_industry,
+            date_added=_date_or_none(c.date_added),
+        )
+        for c in current
+    )
 
 
-def _write_changes_csv(path: Path, events: list[_wiki.ChangeEvent]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["date", "action", "ticker", "name", "reason"])
-        for e in events:
-            w.writerow([e.date, e.action, e.ticker, e.name or "", e.reason or ""])
-
-
-def _write_current_csv(path: Path, current: list[_wiki.Constituent]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["ticker", "name", "cik", "gics_sector", "gics_sub_industry", "date_added"])
-        for c in sorted(current, key=lambda x: x.ticker):
-            cik = c.cik.zfill(10) if c.cik else ""
-            w.writerow(
-                [
-                    c.ticker,
-                    c.name,
-                    cik,
-                    c.gics_sector or "",
-                    c.gics_sub_industry or "",
-                    c.date_added or "",
-                ]
-            )
+def _date_or_none(s: str | None) -> dt.date | None:
+    # 'Date added' is cosmetic: an impossible date ('2020-02-30') is dropped, not fatal.
+    try:
+        return dt.date.fromisoformat(s) if s else None
+    except ValueError:
+        return None
 
 
 def _dedupe_fill_events(
@@ -282,9 +268,16 @@ def build_index(
     # -- 5. Persist ------------------------------------------------------------
     if persist_baseline is not None:
         persist_baseline()
-    _write_seed_csv(PACKAGE_DATA / f"{key}_seed.csv", seed_effective_date, seed_roster)
-    _write_changes_csv(PACKAGE_DATA / f"{key}_changes.csv", reconciled)
-    _write_current_csv(PACKAGE_DATA / f"{key}_current.csv", current)
+    write_index(
+        PACKAGE_DATA,
+        key,
+        IndexData(
+            seed_date=seed_effective_date,
+            seed=frozenset(seed_roster),
+            events=tuple(reconciled),
+            current=_current_entries(current),
+        ),
+    )
 
     meta = {
         "start_date": seed_effective_date.isoformat(),

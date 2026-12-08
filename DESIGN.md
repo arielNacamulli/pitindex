@@ -212,3 +212,30 @@ included) keep working unchanged. Data files are renamed per-index
 (`sp500_*.csv` pattern extended to `sp400_*`, `sp600_*`);
 `build_metadata.json` becomes `{"build_timestamp_utc", "indices": {key:
 {...}}}` with legacy sp500 top-level keys preserved.
+
+## 8. One definition of the shipped event log (2026-12-08)
+
+**Decision:** `pitindex/_dataset.py` is the only definition of an index's
+files and their meaning: the three CSV schemas, the `Event` and
+`CurrentEntry` records, the log order (date, then removals → renames →
+additions, then ticker) and the walk (`apply`, `roster_at`). The build
+writes through `write_index`, the runtime reads through `read_index`, and
+the reconciliation gate walks with the same `apply` the runtime uses.
+
+**Why:** the schema was written by the build (`ChangeEvent` +
+`_write_changes_csv`) and read by the runtime (`_loader.Event` +
+`load_events`); the same-day order lived in two sort keys and the walk in
+two loops. A change to one side could ship a log the other side reads
+differently, and no test crossed the two. Now a log the gate accepted is
+walked the same way by every query, by construction.
+
+**Kept apart on purpose:** the build's `ChangeEvent` stays a *candidate*
+event — string date, `renamed` pseudo-action, `origin` and `source`
+provenance — because the gate needs those and the shipped log must not
+carry them. Reconciliation is where candidates become `Event`s; a date
+that does not parse now fails the build instead of every user's import.
+
+**Regression check:** the shipped CSVs read and rewritten through
+`_dataset` are byte-identical, and the refactored gate emits the same
+events as before on the committed inputs; only the order of anomalies
+within one day in `build_log.md` changes (now by ticker).
