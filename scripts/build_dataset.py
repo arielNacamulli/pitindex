@@ -40,9 +40,9 @@ from urllib.parse import unquote
 from loguru import logger as log
 
 from pitindex._dataset import CurrentEntry, IndexData, write_index
+from pitindex._registry import SPECS, IndexSpec
 
 from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
-from ._indices import SPECS, IndexSpec
 
 LOG_FMT = (
     "<green>{time:YYYY-MM-DD HH:mm:ss}</green> "

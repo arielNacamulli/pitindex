@@ -1,15 +1,68 @@
-"""Index registry shared by the runtime and the CLI.
+"""The index list, shared by the runtime, the CLI and the build.
 
-The physical indices each have their own bundled data files
-(``{key}_seed.csv``, ``{key}_changes.csv``, ``{key}_current.csv``).
-``sp1500`` is a *virtual* composite: it is computed at query time as the
-union of the three physical indices and has no files of its own (see
-DESIGN.md §5).
+Each physical index has its own data files (see :mod:`pitindex._dataset`)
+and an :class:`IndexSpec` saying how the build derives them. ``sp1500``
+is a *virtual* composite: it is computed at query time as the union of
+the three physical indices and has no files of its own (see DESIGN.md
+§5).
+
+The coverage floors and sanity bands were measured empirically on
+2026-07-12 by sampling quarterly Wikipedia page revisions — see
+DESIGN.md §2 for the numbers and §3 for the event-source strategy. On
+2026-08-11 Wikipedia split the changes tables out of the 'List of S&P
+NNN companies' articles into 'Historical components of the S&P NNN', so
+roster and events come from two pages (``wiki_url`` and ``changes_url``).
+Plain data: importing this module needs no build dependency.
 """
 
 from __future__ import annotations
 
-PHYSICAL_INDICES: tuple[str, ...] = ("sp500", "sp400", "sp600")
+import datetime as dt
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class IndexSpec:
+    key: str
+    wiki_title: str  # MediaWiki page title (for the revisions API)
+    wiki_url: str  # rendered page (current roster)
+    changes_url: str  # rendered page carrying the add/remove changes table
+    start_date: dt.date  # coverage floor
+    seed_strategy: str  # 'fja05680' | 'wiki_revision'
+    roster_band: tuple[int, int]  # accept parsed rosters only inside this band
+
+
+SPECS: dict[str, IndexSpec] = {
+    "sp500": IndexSpec(
+        key="sp500",
+        wiki_title="List of S&P 500 companies",
+        wiki_url="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+        changes_url="https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_500",
+        start_date=dt.date(2005, 1, 3),
+        seed_strategy="fja05680",
+        roster_band=(490, 515),
+    ),
+    "sp400": IndexSpec(
+        key="sp400",
+        wiki_title="List of S&P 400 companies",
+        wiki_url="https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
+        changes_url="https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_400",
+        start_date=dt.date(2012, 1, 3),
+        seed_strategy="wiki_revision",
+        roster_band=(390, 410),
+    ),
+    "sp600": IndexSpec(
+        key="sp600",
+        wiki_title="List of S&P 600 companies",
+        wiki_url="https://en.wikipedia.org/wiki/List_of_S%26P_600_companies",
+        changes_url="https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_600",
+        start_date=dt.date(2021, 4, 1),
+        seed_strategy="wiki_revision",
+        roster_band=(590, 615),
+    ),
+}
+
+PHYSICAL_INDICES: tuple[str, ...] = tuple(SPECS)
 COMPOSITE_INDICES: dict[str, tuple[str, ...]] = {"sp1500": PHYSICAL_INDICES}
 ALL_INDICES: tuple[str, ...] = (*PHYSICAL_INDICES, *COMPOSITE_INDICES)
 
@@ -33,5 +86,7 @@ __all__ = [
     "COMPOSITE_INDICES",
     "DISPLAY_NAMES",
     "PHYSICAL_INDICES",
+    "SPECS",
+    "IndexSpec",
     "validate_index",
 ]

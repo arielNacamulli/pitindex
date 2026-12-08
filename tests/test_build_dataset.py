@@ -7,8 +7,8 @@ import json
 
 import pytest
 
+from pitindex._registry import SPECS
 from scripts import _reconcile, _wiki, _wikirev, build_dataset
-from scripts._indices import SPECS
 
 OLD_TS = "2026-09-07T06:00:00+00:00"
 

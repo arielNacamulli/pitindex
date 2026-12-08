@@ -21,7 +21,7 @@ from . import (
     info,
     update,
 )
-from ._registry import ALL_INDICES
+from ._registry import ALL_INDICES, PHYSICAL_INDICES
 
 OutputFormat = Literal["table", "json", "csv"]
 
@@ -141,7 +141,7 @@ def cmd_update(force: bool) -> None:
 @click.option(
     "--index",
     "index",
-    type=click.Choice(["all", "sp500", "sp400", "sp600"]),
+    type=click.Choice(["all", *PHYSICAL_INDICES]),
     default="all",
     show_default=True,
     help="Which index to (re)build.",
