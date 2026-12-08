@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A build that stops at a failing index no longer leaves the indices
+  built before it rewritten next to the previous `build_metadata.json`:
+  every index is built in memory and nothing is written until every
+  gate has passed (with `--keep-going`, until the passing ones are known).
+- `pitindex.update()` run from a checkout no longer rewrites the
+  repository's `data/build_log.md`; it writes only to the user cache,
+  and leaves the cache untouched when an index fails.
+
+### Removed
+- `scripts.build_dataset --cached-html/--cached-changes-html/--cached-seed`:
+  sp500-only offline hooks. Offline builds of any index go through an
+  injected sources adapter (see `tests/fake_sources.py`).
+
 ## [0.2.2] - 2026-11-24
 
 Bundled data refreshed to 2026-11-24 for all three indices. The weekly

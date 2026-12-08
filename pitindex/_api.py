@@ -28,7 +28,7 @@ import pandas as pd
 
 from . import _loader
 from ._dataset import CurrentEntry, Event, roster_at
-from ._registry import COMPOSITE_INDICES, validate_index
+from ._registry import COMPOSITE_INDICES, PHYSICAL_INDICES, validate_index
 
 log = logging.getLogger(__name__)
 
@@ -422,15 +422,20 @@ def update(*, force: bool = False) -> dict:
         except OSError:
             pass
 
-    # Redirect package data writes into the user cache for this run.
-    original = build_dataset.PACKAGE_DATA
-    build_dataset.PACKAGE_DATA = cache
-    try:
-        rc = build_dataset.main([])
-    finally:
-        build_dataset.PACKAGE_DATA = original
-    if rc != 0:
-        raise RuntimeError(f"update() build failed with exit code {rc}")
+    # Everything lands in the cache: the dataset, its metadata and the build
+    # log. Revision baselines are not persisted there — each refresh resumes
+    # from the shipped one, a few monthly samples at most.
+    dest = build_dataset.Destination(data_dir=cache, baseline_dir=None, log_path=cache / "build_log.md")
+    failed = build_dataset.run(
+        PHYSICAL_INDICES,
+        build_dataset.LiveSources(),
+        build_dataset.Inputs.load(build_dataset.REPO_ROOT / "data"),
+        dest,
+    )
+    if failed:
+        raise RuntimeError(
+            f"update() could not rebuild {', '.join(failed)}; the cache was left as it was. See {dest.log_path}."
+        )
     _index.cache_clear()
     return info()
 

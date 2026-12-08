@@ -20,12 +20,10 @@ import dataclasses
 import os
 from collections.abc import Callable
 
-import requests
 from loguru import logger as log
 
-from ._wiki import Constituent, _normalize_ticker
+from ._wiki import Constituent
 
-SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 # SEC fair-access policy requires a UA with a contact; override via env
 # for forks. Same convention as pitedgar's --identity.
 # NB: sec.gov's WAF rejects UAs containing URLs/parentheses on /files/;
@@ -33,44 +31,11 @@ SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 USER_AGENT = os.environ.get("PITINDEX_SEC_IDENTITY", "pitindex ariel.nacamulli@gmail.com")
 
 
-def fetch_sec_ticker_map(url: str = SEC_TICKERS_URL, timeout: int = 30) -> dict[str, str]:
-    """ticker (dot-notation) -> zero-padded CIK from the SEC's official file."""
-    r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    r.raise_for_status()
-    out: dict[str, str] = {}
-    for row in r.json().values():
-        ticker = _normalize_ticker(str(row.get("ticker", "")))
-        cik = str(row.get("cik_str", "")).strip()
-        if ticker and cik.isdigit():
-            out[ticker] = cik.zfill(10)
-    if len(out) < 5000:  # the real file carries ~10k tickers
-        raise RuntimeError(f"SEC ticker map suspiciously small ({len(out)} entries).")
-    return out
-
-
-def ticker_confirmed(cik: str, ticker: str, timeout: int = 30) -> bool | None:
-    """Whether the SEC submissions record for ``cik`` lists ``ticker``.
-
-    Returns None on network trouble (caller must stay conservative).
-    Used to arbitrate wiki-vs-company_tickers disagreements: the file
-    can carry premature entries (e.g. a pending holdco reorg shell
-    claiming XOM while EXXON MOBIL CORP is still the registrant).
-    """
-    url = f"https://data.sec.gov/submissions/CIK{cik.zfill(10)}.json"
-    try:
-        r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-        r.raise_for_status()
-        listed = {_normalize_ticker(t) for t in r.json().get("tickers", [])}
-    except (requests.RequestException, ValueError):
-        return None
-    return _normalize_ticker(ticker) in listed
-
-
 def correct_ciks(
     current: list[Constituent],
     sec_map: dict[str, str],
     index_key: str,
-    confirm: Callable[[str, str], bool | None] = ticker_confirmed,
+    confirm: Callable[[str, str], bool | None],
 ) -> tuple[list[Constituent], int, int]:
     """Return (corrected roster, n_corrected, n_filled).
 
@@ -119,4 +84,4 @@ def correct_ciks(
     return out, corrected, filled
 
 
-__all__ = ["correct_ciks", "fetch_sec_ticker_map", "ticker_confirmed"]
+__all__ = ["USER_AGENT", "correct_ciks"]

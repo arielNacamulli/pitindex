@@ -23,44 +23,12 @@ import datetime as dt
 import io
 import re
 
-import requests
 from loguru import logger as log
 
 from ._wiki import ChangeEvent
 
 GITHUB_REPO = "fja05680/sp500"
-GITHUB_API = f"https://api.github.com/repos/{GITHUB_REPO}/contents"
-USER_AGENT = "pitindex/0.1 (+https://github.com/arielnacamulli/pitindex)"
-
-SEED_FILE_PATTERN = re.compile(r"S&P\s*500\s*Historical\s*Components.*\.csv$", re.IGNORECASE)
 _SEED_SUFFIX_RE = re.compile(r"-\d{6}$")
-
-
-def _find_seed_url() -> str:
-    r = requests.get(
-        GITHUB_API,
-        headers={"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"},
-        timeout=30,
-    )
-    r.raise_for_status()
-    candidates = [
-        item
-        for item in r.json()
-        if item.get("type") == "file" and SEED_FILE_PATTERN.search(item.get("name", ""))
-    ]
-    if not candidates:
-        raise RuntimeError(
-            f"Could not find a seed CSV in {GITHUB_REPO}. Repository structure may have changed."
-        )
-    candidates.sort(key=lambda c: c["name"], reverse=True)
-    return candidates[0]["download_url"]
-
-
-def fetch_seed_csv(url: str | None = None) -> str:
-    url = url or _find_seed_url()
-    r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=60)
-    r.raise_for_status()
-    return r.text
 
 
 def _normalize(tickers: set[str]) -> set[str]:
@@ -99,22 +67,6 @@ def _parse_snapshots(seed_csv: str) -> list[tuple[dt.date, set[str]]]:
         out.append((d, _normalize(tickers)))
     out.sort(key=lambda p: p[0])
     return out
-
-
-def roster_at(seed_csv: str, start_date: dt.date) -> tuple[dt.date, set[str]]:
-    """Return ``(effective_date, tickers)`` for the snapshot at or before ``start_date``."""
-    snaps = _parse_snapshots(seed_csv)
-    best: tuple[dt.date, set[str]] | None = None
-    for d, tickers in snaps:
-        if d > start_date:
-            break
-        best = (d, tickers)
-    if best is None:
-        raise RuntimeError(
-            f"No seed row at or before {start_date.isoformat()}. Seed dataset may not cover that range."
-        )
-    log.info("Seed roster: {} tickers as of {}", len(best[1]), best[0])
-    return best
 
 
 def derive_events(
@@ -198,8 +150,4 @@ def derive_events(
     return seed_effective_date, seed_roster, events, last_seed_date
 
 
-__all__ = [
-    "derive_events",
-    "fetch_seed_csv",
-    "roster_at",
-]
+__all__ = ["GITHUB_REPO", "derive_events"]

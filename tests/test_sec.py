@@ -12,6 +12,10 @@ def c(ticker, cik):
     )
 
 
+def _unused(cik, ticker):
+    raise AssertionError("no disagreement to arbitrate")
+
+
 SEC = {"NE": "0001895262", "WEN": "0000030697", "AAPL": "0000320193", "BRK.B": "0001067983"}
 
 
@@ -26,7 +30,7 @@ def test_stale_wiki_cik_is_corrected():
 
 
 def test_missing_cik_is_filled():
-    out, corrected, filled = correct_ciks([c("AAPL", None)], SEC, "sp400")
+    out, corrected, filled = correct_ciks([c("AAPL", None)], SEC, "sp400", confirm=_unused)
     assert filled == 1
     assert corrected == 0
     assert out[0].cik == "320193"
@@ -45,7 +49,9 @@ def test_disagreement_with_network_failure_keeps_wiki():
 
 
 def test_unknown_ticker_untouched_and_agreement_kept():
-    out, corrected, filled = correct_ciks([c("ZZZQ", "999"), c("AAPL", "320193")], SEC, "sp500")
+    out, corrected, filled = correct_ciks(
+        [c("ZZZQ", "999"), c("AAPL", "320193")], SEC, "sp500", confirm=_unused
+    )
     assert corrected == 0
     assert filled == 0
     assert out[0].cik == "999"

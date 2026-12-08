@@ -5,44 +5,50 @@ Run from the repository root:
     python -m scripts.build_dataset                 # all indices
     python -m scripts.build_dataset --index sp400   # one index
 
-Outputs (overwritten in place), per index KEY in {sp500, sp400, sp600}:
-    pitindex/data/KEY_seed.csv
-    pitindex/data/KEY_changes.csv
-    pitindex/data/KEY_current.csv
-    pitindex/data/build_metadata.json               (shared, per-index sections)
-    data/build_log.md                               (shared, per-index sections)
+The build has two steps, and only the second one writes:
 
-For the wiki-revision-seeded indices (sp400/sp600) the build also
-maintains the committed revision baseline under data/:
-    data/KEY_revision_events.csv
-    data/KEY_revision_state.json
+1. :func:`build_index` derives one index from injected :class:`Sources`
+   and :class:`Inputs`, entirely in memory: its seed, event log and
+   roster (:class:`pitindex._dataset.IndexData`), the revision baseline it
+   proposes, its reconciliation report and metadata section. It raises
+   :class:`ReconciliationError` when the 5% gate fails.
+2. :func:`commit` writes the builds that passed to a :class:`Destination`:
+   per index ``KEY_seed.csv``, ``KEY_changes.csv``, ``KEY_current.csv``
+   and, for sp400/sp600, ``KEY_revision_events.csv`` +
+   ``KEY_revision_state.json``; then the shared ``build_metadata.json``.
 
-The script is intentionally I/O-tolerant: any single network failure
-aborts the build with a clear error rather than producing partial data.
+:func:`run` chains them. By default it stops at the first failing index
+and commits nothing; with ``keep_going`` (the weekly refresh) it builds
+every index and commits those that passed, leaving each failed index's
+files, revision baseline and metadata section exactly as they were. The
+reconciliation reports land in the destination's ``build_log.md`` either
+way.
 
-Exit codes: 0 = every requested index built; 2 = an index failed
-reconciliation. By default the build stops at the first failing index;
-``--keep-going`` (used by the weekly refresh) builds the remaining
-indices anyway and leaves each failed index's files, revision baseline
-and metadata section exactly as they were, still exiting 2.
+Exit codes of ``main``: 0 = every requested index built; 2 = an index
+failed reconciliation (or, with ``--keep-going``, failed at all).
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
-import functools
 import json
 import sys
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
 
 from loguru import logger as log
 
-from pitindex._dataset import CurrentEntry, IndexData, write_index
+from pitindex._dataset import METADATA_FILE, CurrentEntry, IndexData, write_index
 from pitindex._registry import SPECS, IndexSpec
 
 from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
+from ._reconcile import ReconciliationError, ReconciliationReport
+from ._sources import LiveSources, Sources
+from ._wiki import ChangeEvent, Constituent
+from ._wikirev import RevisionBaseline
 
 LOG_FMT = (
     "<green>{time:YYYY-MM-DD HH:mm:ss}</green> "
@@ -51,10 +57,9 @@ LOG_FMT = (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PACKAGE_DATA = REPO_ROOT / "pitindex" / "data"
-LOG_DIR = REPO_ROOT / "data"
-RENAMES_CSV = REPO_ROOT / "data" / "ticker_renames.csv"
-MANUAL_CSV = REPO_ROOT / "data" / "manual_events.csv"
+RENAMES_FILE = "ticker_renames.csv"
+MANUAL_FILE = "manual_events.csv"
+LOG_FILE = "build_log.md"
 
 # A revision-diff fill event is suppressed when a precise-dated event for
 # the same (ticker, action) sits within this many days of it — the fill
@@ -62,17 +67,61 @@ MANUAL_CSV = REPO_ROOT / "data" / "manual_events.csv"
 FILL_DEDUPE_WINDOW_DAYS = 120
 
 
-def _setup_logging(verbose: bool) -> None:
-    log.remove()
-    log.add(
-        sys.stderr,
-        format=LOG_FMT,
-        level="DEBUG" if verbose else "INFO",
-        colorize=True,
-    )
+@dataclass(frozen=True)
+class Inputs:
+    """Curated corrections and committed revision baselines: the build's local inputs."""
+
+    renames: tuple[ChangeEvent, ...] = ()  # global: each fires only where the old ticker is held
+    manual: dict[str, tuple[ChangeEvent, ...]] = field(default_factory=dict)  # per index
+    baselines: dict[str, RevisionBaseline] = field(default_factory=dict)  # per wiki_revision index
+
+    @classmethod
+    def load(cls, directory: Path) -> Inputs:
+        """Read ``ticker_renames.csv``, ``manual_events.csv`` and the revision baselines."""
+        baselines = {key: RevisionBaseline.load(directory, key) for key in SPECS}
+        return cls(
+            renames=tuple(_renames.load_renames(directory / RENAMES_FILE)),
+            manual={
+                key: tuple(_renames.load_manual_events(directory / MANUAL_FILE, index=key)) for key in SPECS
+            },
+            baselines={key: b for key, b in baselines.items() if b is not None},
+        )
 
 
-def _current_entries(current: list[_wiki.Constituent]) -> tuple[CurrentEntry, ...]:
+@dataclass(frozen=True)
+class Destination:
+    """Where a commit writes.
+
+    ``data_dir`` takes the dataset files and ``build_metadata.json``;
+    ``baseline_dir`` the revision baselines (None: not persisted, e.g. a
+    user-cache refresh that always resumes from the shipped baseline);
+    ``log_path`` the reconciliation reports.
+    """
+
+    data_dir: Path
+    baseline_dir: Path | None
+    log_path: Path
+
+    @classmethod
+    def checkout(cls, root: Path) -> Destination:
+        """The committed layout of a repository checkout."""
+        return cls(
+            data_dir=root / "pitindex" / "data", baseline_dir=root / "data", log_path=root / "data" / LOG_FILE
+        )
+
+
+@dataclass(frozen=True)
+class IndexBuild:
+    """One index, built and reconciled in memory; nothing written yet."""
+
+    key: str
+    data: IndexData
+    baseline: RevisionBaseline | None  # proposed next revision baseline (wiki_revision indices)
+    report: ReconciliationReport
+    meta: dict  # this index's build_metadata.json section, minus its timestamp
+
+
+def _current_entries(current: list[Constituent]) -> tuple[CurrentEntry, ...]:
     return tuple(
         CurrentEntry(
             ticker=c.ticker,
@@ -95,9 +144,9 @@ def _date_or_none(s: str | None) -> dt.date | None:
 
 
 def _dedupe_fill_events(
-    fills: list[_wiki.ChangeEvent],
-    precise: list[_wiki.ChangeEvent],
-) -> list[_wiki.ChangeEvent]:
+    fills: list[ChangeEvent],
+    precise: list[ChangeEvent],
+) -> list[ChangeEvent]:
     """Drop fill events already explained by a precise-dated event nearby."""
     precise_dates: dict[tuple[str, str], list[dt.date]] = {}
     for e in precise:
@@ -114,7 +163,7 @@ def _dedupe_fill_events(
     for f in fills:
         fill_dates.setdefault((f.ticker, f.action), []).append(dt.date.fromisoformat(f.date))
 
-    def reversed_between(f: _wiki.ChangeEvent, a: dt.date, b: dt.date) -> bool:
+    def reversed_between(f: ChangeEvent, a: dt.date, b: dt.date) -> bool:
         # An opposite fill for the same ticker between the precise event and
         # this fill means the roster flipped back in the meantime (WBS/SUI,
         # sp400, Sep-Oct 2026): this fill undoes that flip and is not the
@@ -123,7 +172,7 @@ def _dedupe_fill_events(
         lo, hi = sorted((a, b))
         return any(lo < x < hi for x in fill_dates.get((f.ticker, opposite), []))
 
-    kept: list[_wiki.ChangeEvent] = []
+    kept: list[ChangeEvent] = []
     dropped = 0
     for f in fills:
         f_date = dt.date.fromisoformat(f.date)
@@ -141,33 +190,31 @@ def _dedupe_fill_events(
 
 def build_index(
     spec: IndexSpec,
+    sources: Sources,
+    inputs: Inputs,
     *,
     today: dt.date,
-    max_diff_ratio: float,
-    cached_html: str | None = None,
-    cached_changes_html: str | None = None,
-    cached_seed: str | None = None,
-    sec_map: dict[str, str] | None = None,
-) -> tuple[dict, _reconcile.ReconciliationReport]:
-    """Build one index end-to-end and write its per-index data files."""
+    max_diff_ratio: float = 0.05,
+) -> IndexBuild:
+    """Build one index from ``sources`` and ``inputs``, in memory.
+
+    Raises :class:`ReconciliationError` (carrying the report) when the
+    event log cannot reproduce today's roster within ``max_diff_ratio``,
+    and ``RuntimeError`` (or the source's own error) when a source is
+    unusable — a roster outside the sanity band, a missing table.
+    """
     key = spec.key
 
     # -- 1. Wikipedia (roster page + historical-components page) -------------
-    log.info("[{}] Fetching Wikipedia '{}'...", key, spec.wiki_title)
-    html = Path(cached_html).read_text(encoding="utf-8") if cached_html else _wiki.fetch_html(spec.wiki_url)
+    log.info("[{}] Reading '{}' and '{}'...", key, spec.wiki_url, spec.changes_url)
+    html = sources.page(spec.wiki_url)
     current = _wiki.parse_current_constituents(html)
     # Since 2026-08-11 the changes table lives on its own article; keep reading
     # the roster page too, so a revert of that split needs no code change.
-    log.info("[{}] Fetching changes from '{}'...", key, spec.changes_url)
-    changes_html = (
-        Path(cached_changes_html).read_text(encoding="utf-8")
-        if cached_changes_html
-        else _wiki.fetch_html(spec.changes_url)
-    )
     # Historical components first: it is the primary source, the roster
     # page's copy of the table only tops it up with newer events.
     wiki_events = _wiki.parse_changes(
-        changes_html,
+        sources.page(spec.changes_url),
         html,
         sources=(unquote(spec.changes_url.rsplit("/", 1)[-1]), unquote(spec.wiki_url.rsplit("/", 1)[-1])),
     )
@@ -179,20 +226,17 @@ def build_index(
 
     # -- 1b. Correct/fill CIKs against the SEC's official mapping ------------
     cik_corrected = cik_filled = 0
+    sec_map = sources.sec_ticker_map()
     if sec_map:
-        current, cik_corrected, cik_filled = _sec.correct_ciks(current, sec_map, key)
+        current, cik_corrected, cik_filled = _sec.correct_ciks(current, sec_map, key, sources.sec_confirms)
         if cik_corrected or cik_filled:
             log.info("[{}] CIKs: {} corrected, {} filled from SEC map", key, cik_corrected, cik_filled)
 
     # -- 2. Seed + primary event source, per strategy -------------------------
-    # Deferred write of the extended revision baseline: it lands only once
-    # the index has reconciled, so a failed build leaves it untouched.
-    persist_baseline: functools.partial[None] | None = None
+    baseline: RevisionBaseline | None = None
     if spec.seed_strategy == "fja05680":
-        log.info("[{}] Fetching fja05680 seed dataset...", key)
-        seed_csv = Path(cached_seed).read_text(encoding="utf-8") if cached_seed else _seed.fetch_seed_csv()
         seed_effective_date, seed_roster, seed_events, last_seed_date = _seed.derive_events(
-            seed_csv, spec.start_date
+            sources.seed_csv(), spec.start_date
         )
         # Seed events are authoritative within their window; Wikipedia's
         # changes table covers only the post-seed tail.
@@ -207,30 +251,13 @@ def build_index(
             last_seed_iso,
         )
         primary_events = seed_events + wiki_tail
-        fill_events: list[_wiki.ChangeEvent] = []
+        fill_events: list[ChangeEvent] = []
         seed_source = f"https://github.com/{_seed.GITHUB_REPO}"
     elif spec.seed_strategy == "wiki_revision":
         log.info("[{}] Deriving seed + fill events from the page revision history...", key)
-        events_csv = LOG_DIR / f"{key}_revision_events.csv"
-        state_json = LOG_DIR / f"{key}_revision_state.json"
-        seed_effective_date, seed_roster_frozen, fill_events, last_sample = _wikirev.build_revision_events(
-            title=spec.wiki_title,
-            start_date=spec.start_date,
-            band=spec.roster_band,
-            events_csv=events_csv,
-            state_json=state_json,
-        )
-        if last_sample is not None:
-            persist_baseline = functools.partial(
-                _wikirev.save_baseline,
-                events_csv,
-                state_json,
-                fill_events,  # the full, pre-dedupe list
-                last_sample,
-                seed_effective_date.isoformat(),
-                seed_roster_frozen,
-            )
-        seed_roster = set(seed_roster_frozen)
+        baseline = _wikirev.extend(inputs.baselines.get(key), spec, sources)
+        seed_effective_date, seed_roster = baseline.seed_date, set(baseline.seed_roster)
+        fill_events = list(baseline.events)
         # The changes table is the precise-dated source for the whole
         # window (there is no fja05680 equivalent for these indices).
         primary_events = [e for e in wiki_events if e.date >= seed_effective_date.isoformat()]
@@ -239,21 +266,19 @@ def build_index(
         raise ValueError(f"Unknown seed strategy {spec.seed_strategy!r}")
 
     # -- 3. Curated overrides -------------------------------------------------
-    rename_events = _renames.load_renames(RENAMES_CSV)
-    manual_events = _renames.load_manual_events(MANUAL_CSV, index=key)
+    rename_events = list(inputs.renames)
+    manual_events = list(inputs.manual.get(key, ()))
 
     # -- 3b. Revision-diff fills only where nothing precise explains them ----
     if fill_events:
         fill_events = _dedupe_fill_events(fill_events, primary_events + rename_events + manual_events)
-
-    merged_events = primary_events + fill_events + rename_events + manual_events
 
     # -- 4. Reconcile ----------------------------------------------------------
     log.info("[{}] Reconciling event log against current roster...", key)
     reconciled, report = _reconcile.reconcile(
         seed_roster=seed_roster,
         start_date=seed_effective_date,
-        events=merged_events,
+        events=primary_events + fill_events + rename_events + manual_events,
         current=current,
         end_date=today,
         max_diff_ratio=max_diff_ratio,
@@ -263,20 +288,6 @@ def build_index(
         key,
         report.diff_ratio * 100,
         report.synthetic_events_added,
-    )
-
-    # -- 5. Persist ------------------------------------------------------------
-    if persist_baseline is not None:
-        persist_baseline()
-    write_index(
-        PACKAGE_DATA,
-        key,
-        IndexData(
-            seed_date=seed_effective_date,
-            seed=frozenset(seed_roster),
-            events=tuple(reconciled),
-            current=_current_entries(current),
-        ),
     )
 
     meta = {
@@ -294,7 +305,120 @@ def build_index(
         "cik_corrected_from_sec": cik_corrected,
         "cik_filled_from_sec": cik_filled,
     }
-    return meta, report
+    data = IndexData(
+        seed_date=seed_effective_date,
+        seed=frozenset(seed_roster),
+        events=tuple(reconciled),
+        current=_current_entries(current),
+    )
+    return IndexBuild(key=key, data=data, baseline=baseline, report=report, meta=meta)
+
+
+def commit(builds: Iterable[IndexBuild], dest: Destination, *, built_at: str) -> None:
+    """Write ``builds`` to ``dest``: data files, revision baselines, then their metadata sections.
+
+    Sections of indices not in ``builds`` are kept as they were, each with
+    its own ``build_timestamp_utc``. Call only with builds that passed
+    their gate; with no builds, nothing is written.
+    """
+    builds = list(builds)
+    if not builds:
+        return
+    indices = _existing_sections(dest.data_dir / METADATA_FILE)
+    for b in builds:
+        write_index(dest.data_dir, b.key, b.data)
+        if b.baseline is not None and dest.baseline_dir is not None:
+            b.baseline.save(dest.baseline_dir, b.key)
+        indices[b.key] = {**b.meta, "build_timestamp_utc": built_at}
+    payload: dict = {"build_timestamp_utc": built_at, "indices": indices}
+    # Legacy top-level sp500 keys, kept for pre-0.2 consumers of info().
+    payload.update(indices.get("sp500", {}))
+    with (dest.data_dir / METADATA_FILE).open("w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, sort_keys=True)
+
+
+def _existing_sections(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    sections: dict[str, dict] = existing.get("indices", {})
+    # Each section carries its own build time, so an index whose rebuild
+    # fails keeps reporting (and warning about) the age of its real data.
+    for section in sections.values():
+        section.setdefault("build_timestamp_utc", existing.get("build_timestamp_utc"))
+    return sections
+
+
+def run(
+    keys: Iterable[str],
+    sources: Sources,
+    inputs: Inputs,
+    dest: Destination,
+    *,
+    keep_going: bool = False,
+    max_diff_ratio: float = 0.05,
+    today: dt.date | None = None,
+    built_at: str | None = None,
+) -> tuple[str, ...]:
+    """Build ``keys``, commit to ``dest`` once the gates have passed, and write the build log.
+
+    Returns the keys that failed (empty: everything was committed). By
+    default the first failure stops the run and nothing is committed; a
+    failure that is not a reconciliation error propagates. With
+    ``keep_going`` every index is attempted and those that passed are
+    committed.
+    """
+    today = today or dt.date.today()
+    built_at = built_at or dt.datetime.now(dt.UTC).isoformat()
+    built: list[IndexBuild] = []
+    failed: list[str] = []
+    sections: list[str] = []
+    for key in keys:
+        try:
+            b = build_index(SPECS[key], sources, inputs, today=today, max_diff_ratio=max_diff_ratio)
+        except ReconciliationError as exc:
+            log.error("[{}] Reconciliation failed: {}", key, exc)
+            sections.append(f"# {key}\n\n" + _reconcile.render_report_md(exc.report))
+            failed.append(key)
+            if not keep_going:
+                break
+            continue
+        except Exception as exc:
+            if not keep_going:
+                raise
+            log.exception("[{}] Build failed: {}", key, exc)
+            sections.append(f"# {key}\n\nBuild failed before reconciliation: `{exc!r}`")
+            failed.append(key)
+            continue
+        built.append(b)
+        sections.append(f"# {key}\n\n" + _reconcile.render_report_md(b.report))
+
+    if keep_going or not failed:
+        commit(built, dest, built_at=built_at)
+    dest.log_path.parent.mkdir(parents=True, exist_ok=True)
+    dest.log_path.write_text("\n\n".join(sections), encoding="utf-8")
+    if failed:
+        log.error(
+            "Build incomplete: {} failed{}. See {}.",
+            ", ".join(failed),
+            "; the others were committed" if keep_going else "; nothing was committed",
+            dest.log_path,
+        )
+    else:
+        log.info(
+            "Build complete ({}). Data written to {}",
+            ", ".join(b.key for b in built),
+            dest.data_dir,
+        )
+    return tuple(failed)
+
+
+def _setup_logging(verbose: bool) -> None:
+    log.remove()
+    log.add(sys.stderr, format=LOG_FMT, level="DEBUG" if verbose else "INFO", colorize=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -309,15 +433,6 @@ def main(argv: list[str] | None = None) -> int:
         "--max-diff-ratio", type=float, default=0.05, help="Reconciliation tolerance (default: %(default)s)."
     )
     parser.add_argument(
-        "--cached-html", default=None, help="Path to a local sp500 HTML file for offline testing."
-    )
-    parser.add_argument(
-        "--cached-changes-html",
-        default=None,
-        help="Path to a local sp500 'Historical components' HTML file for offline testing.",
-    )
-    parser.add_argument("--cached-seed", default=None, help="Path to a local seed CSV for offline testing.")
-    parser.add_argument(
         "--keep-going",
         action="store_true",
         help="Build the remaining indices when one fails, keeping the failed one's previous data (exit 2).",
@@ -326,84 +441,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     _setup_logging(args.verbose)
 
-    today = dt.date.today()
-    build_ts = dt.datetime.now(dt.UTC).isoformat()
-    keys = list(SPECS) if args.index == "all" else [args.index]
-
-    PACKAGE_DATA.mkdir(parents=True, exist_ok=True)
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
-
-    metadata_path = PACKAGE_DATA / "build_metadata.json"
-    existing_indices: dict[str, dict] = {}
-    if metadata_path.exists():
-        try:
-            existing = json.loads(metadata_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            existing = {}
-        existing_indices = existing.get("indices", {})
-        # Each section carries its own build time, so an index whose rebuild
-        # fails keeps reporting (and warning about) the age of its real data.
-        for section in existing_indices.values():
-            section.setdefault("build_timestamp_utc", existing.get("build_timestamp_utc"))
-
-    log.info("Fetching the SEC ticker→CIK map...")
-    sec_map = _sec.fetch_sec_ticker_map()
-
-    report_sections: list[str] = []
-    indices_meta: dict[str, dict] = dict(existing_indices)
-    failed: list[str] = []
-    for key in keys:
-        spec = SPECS[key]
-        try:
-            meta, report = build_index(
-                spec,
-                today=today,
-                max_diff_ratio=args.max_diff_ratio,
-                cached_html=args.cached_html if key == "sp500" else None,
-                cached_changes_html=args.cached_changes_html if key == "sp500" else None,
-                cached_seed=args.cached_seed if key == "sp500" else None,
-                sec_map=sec_map,
-            )
-        except _reconcile.ReconciliationError as exc:
-            report_sections.append(f"# {key}\n\n" + _reconcile.render_report_md(exc.report))
-            log.error("[{}] Reconciliation failed: {}", key, exc)
-            if not args.keep_going:
-                (LOG_DIR / "build_log.md").write_text("\n\n".join(report_sections), encoding="utf-8")
-                log.error("See data/build_log.md for details.")
-                return 2
-            failed.append(key)
-            continue
-        except Exception as exc:
-            if not args.keep_going:
-                raise
-            log.exception("[{}] Build failed: {}", key, exc)
-            report_sections.append(f"# {key}\n\nBuild failed before reconciliation: `{exc!r}`")
-            failed.append(key)
-            continue
-        meta["build_timestamp_utc"] = build_ts
-        indices_meta[key] = meta
-        report_sections.append(f"# {key}\n\n" + _reconcile.render_report_md(report))
-
-    payload: dict = {
-        "build_timestamp_utc": build_ts,
-        "indices": indices_meta,
-    }
-    # Legacy top-level sp500 keys, kept for pre-0.2 consumers of info().
-    payload.update(indices_meta.get("sp500", {}))
-    with metadata_path.open("w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, sort_keys=True)
-
-    (LOG_DIR / "build_log.md").write_text("\n\n".join(report_sections), encoding="utf-8")
-
-    if failed:
-        log.error(
-            "Build incomplete: {} failed and kept their previous data; built {}. See data/build_log.md.",
-            ", ".join(failed),
-            ", ".join(k for k in keys if k not in failed) or "nothing",
-        )
-        return 2
-    log.info("Build complete ({}). Data written to {}", ", ".join(keys), PACKAGE_DATA)
-    return 0
+    failed = run(
+        list(SPECS) if args.index == "all" else [args.index],
+        LiveSources(),
+        Inputs.load(REPO_ROOT / "data"),
+        Destination.checkout(REPO_ROOT),
+        keep_going=args.keep_going,
+        max_diff_ratio=args.max_diff_ratio,
+    )
+    return 2 if failed else 0
 
 
 if __name__ == "__main__":

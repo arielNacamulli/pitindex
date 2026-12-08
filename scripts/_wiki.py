@@ -1,12 +1,14 @@
-"""Fetch and parse the Wikipedia article 'List of S&P 500 companies'.
+"""Parse the Wikipedia articles behind each index.
 
-The article exposes two tables we care about, both with stable HTML ids:
-  - ``constituents``: the current S&P 500 roster
-  - ``changes``: the curated list of additions / removals over time
+Two tables matter, usually found by their HTML ids:
+  - ``constituents``: the current roster ('List of S&P NNN companies')
+  - ``changes``: the curated additions / removals over time (since
+    2026-08-11 on 'Historical components of the S&P NNN')
 
 We trust the *current* roster as ground truth for "as of build date" and
-use the changes table as the event log to walk the membership backwards
+use the changes table as the event log to walk the membership forward
 in time. Reconciliation between the two happens in ``_reconcile.py``.
+Fetching is not done here: the pages come from :mod:`._sources`.
 """
 
 from __future__ import annotations
@@ -16,12 +18,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-import requests
 from bs4 import BeautifulSoup, Tag
 from loguru import logger as log
-
-WIKI_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-USER_AGENT = "pitindex/0.1 (+https://github.com/arielnacamulli/pitindex) python-requests"
 
 
 @dataclass(frozen=True)
@@ -51,12 +49,6 @@ class ChangeEvent:
     # quoted in the reconciliation report so an anomaly can be traced back
     # to the Wikipedia row behind it. Not part of the event's identity.
     source: str | None = field(default=None, compare=False)
-
-
-def fetch_html(url: str = WIKI_URL, timeout: int = 30) -> str:
-    r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    r.raise_for_status()
-    return r.text
 
 
 # --- table location --------------------------------------------------------
@@ -416,7 +408,6 @@ def _parse_changes_table(table: Tag, label: str = "") -> tuple[list[ChangeEvent]
 __all__ = [
     "ChangeEvent",
     "Constituent",
-    "fetch_html",
     "parse_changes",
     "parse_constituents_table",
     "parse_current_constituents",

@@ -239,3 +239,42 @@ that does not parse now fails the build instead of every user's import.
 `_dataset` are byte-identical, and the refactored gate emits the same
 events as before on the committed inputs; only the order of anomalies
 within one day in `build_log.md` changes (now by ticker).
+
+## 9. Build in memory, commit after every gate (2026-12-08)
+
+**Decision:** the build has two steps and only the second writes.
+`build_index(spec, sources, inputs)` derives one index entirely in
+memory and returns an `IndexBuild`: its `IndexData` (seed, log, roster),
+the revision baseline it *proposes*, its reconciliation report and its
+metadata section. `commit(builds, destination)` then writes the data
+files, the baselines and the merged `build_metadata.json` to an explicit
+`Destination` (data dir, baseline dir or none, log path). `run` chains
+them: by default the first failure stops the run and **nothing** is
+committed; `keep_going` (the weekly refresh) commits the indices that
+passed and leaves each failed one's files, baseline and metadata section
+as they were (§3's committed baseline stays, and still only advances
+with a passing build).
+
+Upstream data reaches the build only through the `Sources` port: Wikipedia
+pages, revision lists and rendered revisions, the fja05680 seed, the SEC
+ticker map and submissions. `LiveSources` is the one adapter that talks
+HTTP; tests use an in-memory adapter that builds every index offline.
+Local inputs — the curated CSVs and the committed baselines — are loaded
+once into `Inputs`.
+
+**Why:** the old orchestrator wrote each index's CSVs inside its loop
+and `build_metadata.json` after it, so a fail-fast build that tripped on
+sp400 had already rewritten sp500's files, with metadata describing the
+previous build. Output paths were module globals: `update()` redirected
+only the package-data one, so a refresh from a checkout still rewrote the
+committed `data/build_log.md`. Offline hooks existed for sp500 only, and
+the gate, the dedupe, the revision diffs and the loaders had no test.
+
+**Alternatives discarded:**
+- *Keep writing per index, undo on failure*: an undo is a second write
+  path that is never exercised until the day it matters.
+- *Atomic replace of the whole destination*: overkill for a handful of
+  small files once nothing is written before the gates; the remaining
+  window is an I/O error midway through `commit`.
+- *Keep `--cached-html/--cached-changes-html/--cached-seed`*: they only
+  ever reached sp500. Offline builds go through a `Sources` adapter.
