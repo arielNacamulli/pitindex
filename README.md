@@ -74,6 +74,21 @@ This is intentionally sparse to avoid the huge cartesian product of a
 fully-densified daily history. To obtain a per-trading-day view, iterate
 `get_constituents` over your trading calendar.
 
+### `get_changes(index="sp500")`
+
+Returns the event log itself, the one `get_constituents` walks: one row
+per add or remove, in log order (date, then removals before additions,
+then ticker).
+
+- Output columns: `date, action, ticker, name, reason` (plus `index` for
+  the `sp1500` composite, whose three logs are merged in log order).
+  `date` holds `datetime.date` values; `action` is `added` or `removed`.
+- A ticker change is a same-day pair: `removed OLD` with reason
+  `rename → NEW…`, then `added NEW` with reason `rename ← OLD…`.
+- `name` and `reason` are missing (`pandas.isna`) where the source captured nothing;
+  revision-derived events carry their revid provenance in `reason`.
+- `PitIndex(index).changes()` is the same call.
+
 ### `update(force=False)`
 
 Re-runs the build pipeline against current upstream sources and writes

@@ -27,7 +27,7 @@ from collections.abc import Iterable
 import pandas as pd
 
 from . import _loader
-from ._dataset import CurrentEntry, Event, roster_at
+from ._dataset import CHANGES_COLUMNS, CurrentEntry, Event, event_order, roster_at
 from ._registry import COMPOSITE_INDICES, validate_index
 
 log = logging.getLogger(__name__)
@@ -36,6 +36,7 @@ DateLike = str | dt.date | dt.datetime
 
 _OUTPUT_COLUMNS = ["ticker", "name", "cik", "gics_sector", "gics_sub_industry"]
 _HISTORY_COLUMNS = ["as_of", *_OUTPUT_COLUMNS]
+_CHANGES_COLUMNS = list(CHANGES_COLUMNS)
 
 # Default freshness budget: a week for the upstream cron to run plus a
 # week of grace before nagging the user. Override with the env var.
@@ -291,6 +292,49 @@ def get_constituents_history(start: DateLike, end: DateLike, index: str = "sp500
     return pd.concat(frames, ignore_index=True)
 
 
+def get_changes(index: str = "sp500") -> pd.DataFrame:
+    """Return the index's event log: every add and remove, in log order.
+
+    This is the log :func:`get_constituents` walks: the seed roster with
+    every event dated ``<= T`` applied in order is the membership at
+    ``T``. Same-day events come removals first, so a ticker change reads
+    as ``removed OLD`` (reason ``rename → NEW…``) then ``added NEW``
+    (reason ``rename ← OLD…``).
+
+    Parameters
+    ----------
+    index
+        ``sp500`` (default), ``sp400``, ``sp600``, or ``sp1500``.
+
+    Returns
+    -------
+    pd.DataFrame
+        Columns: ``date, action, ticker, name, reason`` (plus ``index``
+        for the composite, whose three logs are merged in log order).
+        ``date`` holds ``datetime.date`` values; ``action`` is ``added``
+        or ``removed``; ``name`` and ``reason`` are missing (test with
+        ``pandas.isna``) where the source captured nothing.
+    """
+    key = validate_index(index)
+    members = COMPOSITE_INDICES.get(key, (key,))
+    tagged = [(ev, k) for k in members for ev in _index(k).events]
+    if key in COMPOSITE_INDICES:
+        tagged.sort(key=lambda pair: (event_order(pair[0]), pair[1]))
+    rows = [
+        {
+            "date": ev.date,
+            "action": ev.action,
+            "ticker": ev.ticker,
+            "name": ev.name,
+            "reason": ev.reason,
+            "index": k,
+        }
+        for ev, k in tagged
+    ]
+    columns = [*_CHANGES_COLUMNS, "index"] if key in COMPOSITE_INDICES else _CHANGES_COLUMNS
+    return pd.DataFrame(rows, columns=columns)
+
+
 def info(index: str = "sp500") -> dict:
     """Return metadata about the bundled dataset (build time, sources, sizes).
 
@@ -353,6 +397,10 @@ class PitIndex:
     def history(self, start: DateLike, end: DateLike) -> pd.DataFrame:
         """Return one snapshot per change date in ``[start, end]``."""
         return get_constituents_history(start, end, index=self.index)
+
+    def changes(self) -> pd.DataFrame:
+        """Return the event log, reasons included (see :func:`get_changes`)."""
+        return get_changes(index=self.index)
 
     def contains(self, ticker: str, date: DateLike) -> bool:
         """Whether ``ticker`` was an index member at ``date``."""

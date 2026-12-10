@@ -7,12 +7,14 @@ Public API:
     >>> pitindex.get_constituents("2023-06-30", index="sp400")   # S&P 400
     >>> pitindex.get_constituents("2023-06-30", index="sp1500")  # composite
     >>> pitindex.get_constituents_history("2015-01-01", "2015-12-31")
+    >>> pitindex.get_changes("sp500")  # the event log, reasons included
     >>> pitindex.update()  # refresh data from upstream sources
 """
 
 from ._api import (
     PitIndex,
     StaleDataWarning,
+    get_changes,
     get_constituents,
     get_constituents_history,
     info,
@@ -25,6 +27,7 @@ __all__ = [
     "PHYSICAL_INDICES",
     "PitIndex",
     "StaleDataWarning",
+    "get_changes",
     "get_constituents",
     "get_constituents_history",
     "info",

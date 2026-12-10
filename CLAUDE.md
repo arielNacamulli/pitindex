@@ -132,7 +132,8 @@ Per index the commit writes under `pitindex/data/`:
   directory (`~/.cache/pitindex/` or `$PITINDEX_CACHE_DIR`, filled by
   `pitindex.update()`) over the bundled data (`importlib.resources`).
 - **`pitindex/_api.py`** — public API: `get_constituents`,
-  `get_constituents_history`, `info` (all with `index="sp500"`),
+  `get_constituents_history`, `get_changes` (the event log, reasons
+  included), `info` (all with `index="sp500"`),
   `update`, plus the `PitIndex` class wrapper (mirrors the
   `pitedgar.PitQuery` shape) and the `StaleDataWarning` (emitted once
   per process when the bundled data exceeds `PITINDEX_STALE_DAYS`,

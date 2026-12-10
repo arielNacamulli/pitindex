@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `get_changes(index)` and `PitIndex.changes()`: the event log in log
+  order, with columns `date, action, ticker, name, reason` (plus `index`
+  for `sp1500`). It is the public way to read a ticker change's
+  `rename → NEW` / `rename ← OLD` reasons, which were reachable only
+  through private modules (#3).
+
 ### Fixed
 - A build that stops at a failing index no longer leaves the indices
   built before it rewritten next to the previous `build_metadata.json`:
