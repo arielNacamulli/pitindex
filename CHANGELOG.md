@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-10
+
+Adds `get_changes`, the public view of the event log, and ships the
+build-in-memory refactor. Bundled data as of 2026-12-07 for all three
+indices. Not published to PyPI (no tag).
+
 ### Added
 - `get_changes(index)` and `PitIndex.changes()`: the event log in log
   order, with columns `date, action, ticker, name, reason` (plus `index`
@@ -170,7 +176,8 @@ with PIT coverage from 2005-01-03 through today.
   data every Monday 06:00 UTC and commits drift back to `master`.
   `release.yml` publishes to PyPI on tag push via OIDC trusted publishing.
 
-[Unreleased]: https://github.com/arielNacamulli/pitindex/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/arielNacamulli/pitindex/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/arielNacamulli/pitindex/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/arielNacamulli/pitindex/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/arielNacamulli/pitindex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/arielNacamulli/pitindex/compare/v0.1.0...v0.2.0
