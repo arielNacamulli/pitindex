@@ -148,6 +148,43 @@ Upside of the split: the new articles are deeper than the sections they
 replaced (sp500 back to 1976-07-01, sp400 to 2012-01, sp600 to 2019-12),
 so the precise-dated event source now extends past our coverage floors.
 
+## 3e. A handle that is not a ticker never reaches the log (2026-12-10)
+
+**Decision:** one definition of a ticker, `is_ticker` in `_dataset.py`
+(§3c's shape, `^[A-Z0-9]{1,6}(\.[A-Z])?$`), enforced at three points:
+- a **revision roster** that holds a non-ticker handle is malformed, like
+  an out-of-band one: the sample is skipped and the next usable sample
+  takes over;
+- a **current roster** that holds one fails the index, like an
+  out-of-band roster (with `--keep-going` the index keeps its files);
+- the **reconciliation gate** refuses any seed ticker or candidate event
+  carrying one, which covers the committed baselines and the curated
+  CSVs: they never pass through a parser.
+
+**Why:** two such handles sat in the sp400 baseline for years and shipped
+as members (pitindex#2). From 2019-01 to 2019-09 IBKR's ticker cell
+held a red link to a missing template, read as `TEMPLATE:INVESTORS
+EXCHANGE LINK`. In the 2020-10-30 revision FCN's row lost its security
+cell, so the sector slid into the ticker column (`INDUSTRIALS`). The
+first also made IBKR leave the index for eight months: the diff saw a
+removal of IBKR and an addition of the junk handle.
+
+**Alternatives discarded:**
+- *Drop only the bad row*: the member behind it disappears from that
+  sample, so the diff invents a removal and a later re-add, which is the
+  IBKR gap again. Skipping the sample only delays the fills of that
+  window to the next good sample, the PIT-safe direction.
+- *Recover the ticker from the row's other cells* (the security cell of
+  a shifted row, the `CIK=IBKR` filings link): works on these two rows,
+  but it is a guess, and a wrong guess would put a real ticker where it
+  does not belong.
+
+**Data fix:** the committed sp400 baseline was corrected by hand to what
+the revisions meant. The two IBKR/TEMPLATE event pairs went, and
+`INDUSTRIALS` became `FCN` at 2020-10-30 (its reason says so). A live
+rebuild from the corrected inputs changed the shipped log by exactly
+those six rows.
+
 ## 4. Renames become conditional events (2026-07-12)
 
 **Decision:** `data/ticker_renames.csv` stays a single global file; a

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,7 @@ from pitindex._build import (
     run,
 )
 from pitindex._build._wiki import ChangeEvent
-from pitindex._dataset import read_index, roster_at
+from pitindex._dataset import is_ticker, read_index, roster_at
 from pitindex._registry import PHYSICAL_INDICES, SPECS
 from tests.fake_sources import (
     WORLDS,
@@ -139,6 +140,30 @@ def test_a_fill_undoing_a_roster_flip_is_kept():
     assert build.report.diff_ratio == 0
 
 
+@pytest.mark.parametrize(
+    "junk",
+    [
+        "Template:Investors Exchange link",  # sp400 2019: IBKR's cell held a red template link
+        "Industrials",  # sp400 2020: FCN's row lost a cell, the sector slid into the ticker column
+    ],
+)
+def test_a_revision_whose_roster_holds_a_non_ticker_is_skipped(junk):
+    """pitindex#2: a bad cell must not turn a member into a removal plus a phantom add."""
+    sources, inputs = sp400_world()
+    # Revision 102 (2013-05-31) as the world has it, with M010's ticker cell broken.
+    r2 = (roster_on_page(sources, "sp400") - {"N001"}) | {"M002"}
+    sources.revision_pages[102] = roster_page((r2 - {"M010"}) | {junk})
+    build = _build("sp400", sources, inputs)
+    assert 102 in sources.rendered
+    assert build.baseline is not None
+    assert not any(e.ticker == junk.upper() for e in build.baseline.events)
+    assert not any(e.ticker == junk.upper() for e in build.data.events)
+    # M010 stays a member throughout; the skipped sample leaves no gap.
+    assert not any(e.ticker == "M010" for e in build.data.events)
+    assert _member(build, "M010", "2015-01-01")
+    assert build.report.diff_ratio == 0
+
+
 def test_a_rename_fires_only_in_the_index_holding_the_old_ticker():
     renames = (ChangeEvent("2015-06-01", "renamed", "A010", None, "rebrand", new_ticker="A010X"),)
     sources, _ = sp500_world(final_extra={"A010X"}, final_minus={"A010"})
@@ -187,6 +212,27 @@ def test_a_roster_outside_the_sanity_band_is_refused():
     sources.pages[SPECS["sp500"].wiki_url] = roster_page(tickers("A", 100))
     with pytest.raises(RuntimeError, match="sanity band"):
         _build("sp500", sources, inputs)
+
+
+def test_the_gate_refuses_a_committed_input_holding_a_non_ticker():
+    """Baselines and curated CSVs never pass through the parser: the gate checks them too."""
+    sources, inputs = sp600_world()
+    baseline = inputs.baselines["sp600"]
+    junk = ChangeEvent(
+        "2022-01-31", "added", "INDUSTRIALS", None, "derived from wiki revision diff", origin="fill"
+    )
+    inputs = Inputs(baselines={"sp600": replace(baseline, events=(*baseline.events, junk))})
+    with pytest.raises(ValueError, match="INDUSTRIALS"):
+        _build("sp600", sources, inputs)
+
+
+def test_a_current_roster_holding_a_non_ticker_is_refused():
+    """Dropping the row would ship a synthetic removal of a real member, dated today."""
+    sources, inputs = sp400_world()
+    roster = roster_on_page(sources, "sp400")
+    sources.pages[SPECS["sp400"].wiki_url] = roster_page((roster - {"M010"}) | {"Industrials"})
+    with pytest.raises(RuntimeError, match="INDUSTRIALS"):
+        _build("sp400", sources, inputs)
 
 
 # --- the run: build everything, then commit ---------------------------------------
@@ -369,3 +415,10 @@ def test_the_committed_inputs_cover_every_revision_index():
     assert set(inputs.baselines) == revision_indices
     assert inputs.renames
     assert inputs.baselines["sp400"].seed_date == D("2011-11-20")
+
+
+@pytest.mark.parametrize("key", ["sp400", "sp600"])
+def test_the_committed_baselines_hold_only_tickers(key):
+    baseline = Inputs.load(REPO / "data").baselines[key]
+    handles = baseline.seed_roster | baseline.last.roster | {e.ticker for e in baseline.events}
+    assert sorted(h for h in handles if not is_ticker(h)) == []

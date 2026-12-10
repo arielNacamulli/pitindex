@@ -14,6 +14,8 @@ from __future__ import annotations
 import pytest
 
 import pitindex
+from pitindex._dataset import is_ticker
+from pitindex._loader import load_index
 
 # (description, date, ticker, expected_in_roster)
 CASES: list[tuple[str, str, str, bool]] = [
@@ -94,6 +96,12 @@ MULTI_INDEX_CASES: list[tuple[str, str, str, str, bool]] = [
     ("SEDG in sp500 before demotion", "sp500", "2023-11-01", "SEDG", True),
     ("SEDG in sp600 after demotion", "sp600", "2024-01-15", "SEDG", True),
     ("SEDG out of sp500 after demotion", "sp500", "2024-01-15", "SEDG", False),
+    # Interactive Brokers: in the S&P 400 from 2018-01-02 until its promotion
+    # to the S&P 500 effective 2025-08-28. A broken ticker cell on the
+    # Wikipedia page (2019-01 to 2019-09) once made it vanish (pitindex#2).
+    ("IBKR in sp400 through 2019", "sp400", "2019-05-01", "IBKR", True),
+    ("IBKR in sp400 before promotion", "sp400", "2025-08-01", "IBKR", True),
+    ("IBKR out of sp400 after promotion", "sp400", "2025-09-02", "IBKR", False),
 ]
 
 
@@ -117,3 +125,11 @@ def test_new_indices_roster_sizes_in_band():
     for date in ("2021-06-15", "2023-06-15", "2025-06-16"):
         df = pitindex.get_constituents(date, index="sp600")
         assert 590 <= len(df) <= 615, f"sp600 size {len(df)} on {date} outside band"
+
+
+@pytest.mark.parametrize("index", pitindex.PHYSICAL_INDICES)
+def test_every_shipped_handle_is_a_ticker(index: str):
+    """pitindex#2: 'TEMPLATE:INVESTORS EXCHANGE LINK' and 'INDUSTRIALS' were sp400 members."""
+    data = load_index(index)
+    handles = set(data.seed) | {e.ticker for e in data.events} | {c.ticker for c in data.current}
+    assert sorted(h for h in handles if not is_ticker(h)) == []

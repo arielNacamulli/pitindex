@@ -21,6 +21,14 @@ indices. Not published to PyPI (no tag).
   through private modules (#3).
 
 ### Fixed
+- The S&P 400 history no longer carries two handles that are not tickers
+  (`TEMPLATE:INVESTORS EXCHANGE LINK` in 2019, `INDUSTRIALS` in 2020),
+  and Interactive Brokers (`IBKR`) is no longer missing from it between
+  2019-01-21 and 2019-09-28. Both came from broken cells on the
+  Wikipedia page; the committed revision baseline is corrected. The
+  build now refuses such handles: a page revision holding one is
+  skipped, a current roster holding one fails the index, and the
+  reconciliation gate rejects them in any input.
 - A build that stops at a failing index no longer leaves the indices
   built before it rewritten next to the previous `build_metadata.json`:
   every index is built in memory and nothing is written until every

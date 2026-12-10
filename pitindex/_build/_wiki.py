@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 from bs4 import BeautifulSoup, Tag
 from loguru import logger as log
 
+from .._dataset import is_ticker
+
 
 @dataclass(frozen=True)
 class Constituent:
@@ -299,12 +301,6 @@ def _normalize_ticker(t: str) -> str:
     return t.upper().replace("-", ".").strip()
 
 
-# A plausible ticker: 1-6 alphanumerics plus an optional .X class suffix.
-# Filters out company names that leak into the ticker column of old-format
-# changes-table rows (the S&P 400 page switched column layout ~mid-2019)
-# and compound cells like "UA/UAA".
-_TICKER_SHAPE = re.compile(r"^[A-Z0-9]{1,6}(\.[A-Z])?$")
-
 _SOURCE_MAX = 160  # raw-row excerpt kept in ChangeEvent.source
 
 
@@ -390,9 +386,10 @@ def _parse_changes_table(table: Tag, label: str = "") -> tuple[list[ChangeEvent]
             if not ticker_raw:
                 continue
             ticker = _normalize_ticker(ticker_raw)
-            if not _TICKER_SHAPE.match(ticker):
-                # Old-format row (or compound cell): the "ticker" is a company
-                # name. Drop it — revision-diff fills recover the event.
+            if not is_ticker(ticker):
+                # Old-format row (the S&P 400 page switched column layout
+                # ~mid-2019) or compound cell ("UA/UAA"): the "ticker" is a
+                # company name. Drop it — revision-diff fills recover the event.
                 dropped += 1
                 continue
             out.append(

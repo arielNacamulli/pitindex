@@ -109,8 +109,9 @@ band) live in `pitindex/_registry.py`. Trust-ordered sources per index:
 **`_reconcile.py`** is the **reconciliation gate**: walks the seed
 forward through merged events (handling `renamed` events atomically,
 with the runtime's own `apply`) and compares against the current
-Wikipedia roster. Fails the index if `diff_ratio > 5%`. The build log
-lands in `data/build_log.md`.
+Wikipedia roster. Fails the index if `diff_ratio > 5%`, or if any
+input carries a handle that is not a ticker (`_dataset.is_ticker`;
+DESIGN.md §3e). The build log lands in `data/build_log.md`.
 
 Per index the commit writes under `pitindex/data/`:
 - `{key}_seed.csv` — initial roster at the index floor

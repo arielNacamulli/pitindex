@@ -35,7 +35,7 @@ from urllib.parse import unquote
 
 from loguru import logger as log
 
-from .._dataset import METADATA_FILE, CurrentEntry, IndexData, write_index
+from .._dataset import METADATA_FILE, CurrentEntry, IndexData, is_ticker, write_index
 from .._registry import PHYSICAL_INDICES, SPECS, IndexSpec
 
 from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
@@ -239,6 +239,11 @@ def build_index(
         raise RuntimeError(
             f"[{key}] current roster size {len(current)} outside sanity band {spec.roster_band}."
         )
+    junk = sorted(c.ticker for c in current if not is_ticker(c.ticker))
+    if junk:
+        # A broken cell hides a member's real ticker. Dropping the row would
+        # ship a synthetic removal of that member, dated today.
+        raise RuntimeError(f"[{key}] current roster holds handles that are not tickers: {junk}.")
 
     # -- 1b. Correct/fill CIKs against the SEC's official mapping ------------
     cik_corrected = cik_filled = 0

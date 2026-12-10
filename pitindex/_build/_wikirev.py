@@ -32,6 +32,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from loguru import logger as log
 
+from .._dataset import is_ticker
 from .._registry import IndexSpec
 
 from ._sources import Sources
@@ -155,6 +156,13 @@ def parse_revision_roster(html: str, band: tuple[int, int]) -> frozenset[str] | 
         try:
             roster = frozenset(c.ticker for c in parse_constituents_table(t))
         except RuntimeError:
+            continue
+        junk = sorted(h for h in roster if not is_ticker(h))
+        if junk:
+            # A broken cell (a red template link, a row missing a cell) hides
+            # the member's real ticker: dropping just that row would diff
+            # into a removal now and a re-add later. The whole sample goes.
+            log.warning("roster holds handles that are not tickers, sample skipped: {}", junk)
             continue
         if band[0] <= len(roster) <= band[1]:
             return roster

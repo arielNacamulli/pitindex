@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,12 @@ SEED_COLUMNS = ("effective_date", "ticker")
 CHANGES_COLUMNS = ("date", "action", "ticker", "name", "reason")
 CURRENT_COLUMNS = ("ticker", "name", "cik", "gics_sector", "gics_sub_industry", "date_added")
 METADATA_FILE = "build_metadata.json"
+
+# A ticker as the shipped files spell it: 1-6 alphanumerics plus an optional
+# .X class suffix (BRK.B). Anything else in a ticker column is a parsing
+# artefact (a company name, a sector, a broken template link) and must not
+# reach the event log; see DESIGN.md §3c and §3e.
+_TICKER_SHAPE = re.compile(r"^[A-Z0-9]{1,6}(\.[A-Z])?$")
 
 # Same-day order of the event log: removals first, so a ticker that leaves
 # and is reissued on one day ends up a member. The build's 'renamed'
@@ -67,6 +74,11 @@ class _Orderable(Protocol):
     def action(self) -> str: ...
     @property
     def ticker(self) -> str: ...
+
+
+def is_ticker(handle: str) -> bool:
+    """Whether ``handle`` has the shape of a ticker in the shipped files."""
+    return _TICKER_SHAPE.match(handle) is not None
 
 
 def event_order(e: _Orderable) -> tuple:
@@ -209,6 +221,7 @@ __all__ = [
     "apply",
     "event_order",
     "index_files",
+    "is_ticker",
     "read_index",
     "roster_at",
     "write_index",

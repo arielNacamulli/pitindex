@@ -751,8 +751,6 @@ date,action,ticker,name,reason
 2018-12-12,added,YELP,Yelp,Gulfport Energy replaced Oclaro in the S&P SmallCap 600.
 2019-01-18,removed,TFX,Teleflex,Teleflex replaced PG&E in the S&P 500.
 2019-01-18,added,GDOT,Green Dot Corporation,Teleflex replaced PG&E in the S&P 500.
-2019-01-21,removed,IBKR,,"derived from wiki revision diff (rev 879517417 @ 2019-01-21, prev 2018-12-05)"
-2019-01-21,added,TEMPLATE:INVESTORS EXCHANGE LINK,,"derived from wiki revision diff (rev 879517417 @ 2019-01-21, prev 2018-12-05)"
 2019-02-04,removed,DRQ,Dril-Quip,Dril-Quip replaced Essendant in the S&P SmallCap 600.
 2019-02-04,added,CZR,Caesars Entertainment Corporation,Dril-Quip replaced Essendant in the S&P SmallCap 600.
 2019-02-06,removed,VVC,Vectren,CenterPoint Energy acquired Vectren.
@@ -821,9 +819,7 @@ date,action,ticker,name,reason
 2019-09-26,added,IIVI,II-VI,Market capitalization changes.
 2019-09-26,added,JEF,Jefferies Financial Group,Market capitalization changes.
 2019-09-28,removed,TCF,,"derived from wiki revision diff (rev 918482817 @ 2019-09-28, prev 2019-08-11)"
-2019-09-28,removed,TEMPLATE:INVESTORS EXCHANGE LINK,,"derived from wiki revision diff (rev 918482817 @ 2019-09-28, prev 2019-08-11)"
 2019-09-28,removed,WTW,,"derived from wiki revision diff (rev 918482817 @ 2019-09-28, prev 2019-08-11)"
-2019-09-28,added,IBKR,,"derived from wiki revision diff (rev 918482817 @ 2019-09-28, prev 2019-08-11)"
 2019-09-28,added,WW,,"derived from wiki revision diff (rev 918482817 @ 2019-09-28, prev 2019-08-11)"
 2019-10-03,removed,BID,Sotheby's,Market capitalization changes.
 2019-10-03,added,NKTR,Nektar Therapeutics,Market capitalization changes.
@@ -956,7 +952,6 @@ date,action,ticker,name,reason
 2020-10-30,added,FII,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
 2020-10-30,added,GWR,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
 2020-10-30,added,HPT,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
-2020-10-30,added,INDUSTRIALS,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
 2020-10-30,added,ISCA,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
 2020-10-30,added,VSM,,"derived from wiki revision diff (rev 986144483 @ 2020-10-30, prev 2020-08-31)"
 2020-11-13,removed,GEO,GEO Group,Market capitalization changes.
@@ -964,7 +959,6 @@ date,action,ticker,name,reason
 2020-11-13,added,HALO,Halozyme,Market capitalization changes.
 2020-11-13,added,MTG,MGIC Investment Corporation,Market capitalization changes.
 2020-11-23,removed,GWR,,"derived from wiki revision diff (rev 990282804 @ 2020-11-23, prev 2020-10-30)"
-2020-11-23,removed,INDUSTRIALS,,"derived from wiki revision diff (rev 990282804 @ 2020-11-23, prev 2020-10-30)"
 2020-12-01,added,CNXC,Concentrix,SYNNEX completed the corporate spin-off of Concentrix.
 2020-12-02,removed,AMCX,AMC Networks,Market capitalization changes.
 2020-12-21,removed,DNKN,Dunkin' Brands,Inspire Brands acquired Dunkin' Brands Group.

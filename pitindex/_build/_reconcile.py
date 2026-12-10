@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 
 from loguru import logger as log
 
-from .._dataset import Event, apply, event_order
+from .._dataset import Event, apply, event_order, is_ticker
 
 from ._wiki import ChangeEvent, Constituent
 
@@ -70,6 +70,7 @@ def reconcile(
         (e for e in events if start_date.isoformat() <= e.date <= end_date.isoformat()),
         key=event_order,
     )
+    _refuse_non_tickers(seed_roster, in_window)
 
     roster = set(seed_roster)
     report = ReconciliationReport(
@@ -175,6 +176,23 @@ def reconcile(
         )
 
     return cleaned, report
+
+
+def _refuse_non_tickers(seed_roster: set[str], events: list[ChangeEvent]) -> None:
+    """Fail the build when a handle that is not a ticker would reach the shipped log.
+
+    The parsers drop or skip malformed cells, but the committed revision
+    baselines and the curated CSVs never pass through them (pitindex#2:
+    'TEMPLATE:INVESTORS EXCHANGE LINK' and 'INDUSTRIALS' sat in the sp400
+    baseline for years).
+    """
+    bad = [f"seed {t!r}" for t in sorted(seed_roster) if not is_ticker(t)]
+    for ev in events:
+        for handle in (ev.ticker, ev.new_ticker):
+            if handle is not None and not is_ticker(handle):
+                bad.append(f"{ev.date} {ev.action} {handle!r} ({_describe(ev)})")
+    if bad:
+        raise ValueError(f"{len(bad)} handle(s) that are not tickers: " + "; ".join(bad))
 
 
 def _describe(ev: ChangeEvent) -> str:
