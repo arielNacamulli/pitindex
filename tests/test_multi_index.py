@@ -13,6 +13,8 @@ import pytest
 
 import pitindex
 from pitindex._api import _index
+from pitindex._build._precedence import overlaps
+from pitindex._loader import load_index
 from pitindex._registry import PRECEDENCE
 
 
@@ -46,6 +48,19 @@ def test_indices_are_disjoint():
     assert not (rosters[0] & rosters[1])
     assert not (rosters[0] & rosters[2])
     assert not (rosters[1] & rosters[2])
+
+
+def test_no_ticker_is_in_two_indices_on_any_day():
+    """pitindex#5: the shipped logs, over their whole history, as the build's gate reads them."""
+    shipped = {key: load_index(key) for key in pitindex.PHYSICAL_INDICES}
+    assert [o.describe() for o in overlaps(shipped)] == []
+
+
+def test_the_composite_lists_each_ticker_once():
+    # AAON moved up from the S&P 600 on 2024-05-03; CORT and EAT on 2026-09-21.
+    for date in ("2021-06-15", "2024-05-06", "2026-12-01"):
+        df = pitindex.get_constituents(date, index="sp1500")
+        assert df["ticker"].is_unique, date
 
 
 def test_sp1500_is_union_with_index_column():

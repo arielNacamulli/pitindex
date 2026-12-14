@@ -389,13 +389,16 @@ def test_a_source_failure_stops_the_run_unless_keep_going(tmp_path):
     assert "Build failed before reconciliation" in dest.log_path.read_text()
 
 
-def test_a_day_in_two_indices_goes_to_the_larger_one(tmp_path):
+@pytest.mark.parametrize("keep_going", [False, True])  # True: what the weekly refresh runs
+def test_a_day_in_two_indices_goes_to_the_larger_one(tmp_path, keep_going):
     sources, inputs = all_worlds()
     # The S&P 400 page lists A010, an S&P 500 member throughout, until its 2013 revision.
     sources.revision_pages[101] = roster_page(tickers("M", 400) | {"A010"})
     dest = _destination(tmp_path)
 
-    assert run(PHYSICAL_INDICES, sources, inputs, dest, today=TODAY, built_at=NOW) == ()
+    failed = run(PHYSICAL_INDICES, sources, inputs, dest, keep_going=keep_going, today=TODAY, built_at=NOW)
+
+    assert failed == ()  # resolved by precedence, not refused
 
     sp400 = _read(dest, "sp400")
     assert "A010" not in sp400.seed

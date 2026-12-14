@@ -2,13 +2,13 @@
 
 # Reconciliation Report
 
-- Window: **2004-12-30 → 2026-12-07**
+- Window: **2004-12-30 → 2026-12-14**
 - Seed roster size: **495**
 - Current Wikipedia roster size: **503**
 - Roster size after walking events: **503**
 - Diff ratio vs. current: **1.99%**
 - Synthetic events inserted: **4**
-- Renames applied / skipped (other-index no-ops): **30 / 6**
+- Renames applied / skipped (other-index no-ops): **33 / 7**
 - Fill no-ops (revision-diff events on already-consistent state): **0**
 
 ## Invalid 'added' on existing ticker (2)
@@ -45,14 +45,14 @@ EQR, PSKY
 
 # Reconciliation Report
 
-- Window: **2011-11-20 → 2026-12-07**
+- Window: **2011-11-20 → 2026-12-14**
 - Seed roster size: **400**
 - Current Wikipedia roster size: **400**
 - Roster size after walking events: **400**
 - Diff ratio vs. current: **3.75%**
 - Synthetic events inserted: **0**
-- Renames applied / skipped (other-index no-ops): **4 / 31**
-- Fill no-ops (revision-diff events on already-consistent state): **366**
+- Renames applied / skipped (other-index no-ops): **6 / 33**
+- Fill no-ops (revision-diff events on already-consistent state): **369**
 
 ## Invalid 'added' on existing ticker (2)
 
@@ -104,13 +104,13 @@ _none_
 
 # Reconciliation Report
 
-- Window: **2021-03-31 → 2026-12-07**
+- Window: **2021-03-31 → 2026-12-14**
 - Seed roster size: **601**
 - Current Wikipedia roster size: **603**
 - Roster size after walking events: **604**
 - Diff ratio vs. current: **1.00%**
 - Synthetic events inserted: **1**
-- Renames applied / skipped (other-index no-ops): **0 / 20**
+- Renames applied / skipped (other-index no-ops): **1 / 21**
 - Fill no-ops (revision-diff events on already-consistent state): **7**
 
 ## Invalid 'added' on existing ticker (2)
@@ -136,3 +136,76 @@ _none_
 ## Extra from event walk (synthetic remove at end_date) (1)
 
 ALSK
+
+
+# index precedence
+
+A day a ticker is listed in two indices goes to the larger one (sp500 > sp400 > sp600; DESIGN.md §11).
+
+## sp500: 0 spans, 0 member-days given to a larger index
+
+
+## sp400: 51 spans, 8811 member-days given to a larger index
+
+- CMG 2011-11-20 → 2013-11-19 (731 days) to sp500
+- EW 2011-11-20 → 2013-11-19 (731 days) to sp500
+- JEF 2011-11-20 → 2013-02-27 (466 days) to sp500
+- BWA 2011-12-19 → 2013-10-29 (681 days) to sp500
+- DLTR 2011-12-19 → 2013-11-19 (702 days) to sp500
+- PRGO 2011-12-19 → 2013-11-19 (702 days) to sp500
+- FOSL 2012-04-04 → 2013-11-19 (595 days) to sp500
+- SVU 2012-04-30 → 2012-04-30 (1 day) to sp500
+- LRCX 2012-06-05 → 2013-10-29 (512 days) to sp500
+- HSH 2012-06-28 → 2012-06-28 (1 day) to sp500
+- LXK 2012-09-28 → 2012-09-30 (3 days) to sp500
+- RRD 2012-12-11 → 2012-12-11 (1 day) to sp500
+- FII 2012-12-31 → 2013-01-01 (2 days) to sp500
+- GAS 2013-01-25 → 2013-10-29 (278 days) to sp500
+- PVH 2013-02-14 → 2013-11-19 (279 days) to sp500
+- DF 2013-05-23 → 2013-05-23 (1 day) to sp500
+- FHN 2013-06-21 → 2013-06-23 (3 days) to sp500
+- APOL 2013-06-28 → 2013-06-30 (3 days) to sp500
+- AMD 2013-09-20 → 2013-09-22 (3 days) to sp500
+- ANF 2013-12-20 → 2013-12-22 (3 days) to sp500
+- TER 2013-12-20 → 2013-12-22 (3 days) to sp500
+- WPX 2014-03-21 → 2014-03-23 (3 days) to sp500
+- CLF 2014-04-01 → 2014-04-01 (1 day) to sp500
+- SLM 2014-04-30 → 2014-04-30 (1 day) to sp500
+- X 2014-07-01 → 2014-07-01 (1 day) to sp500
+- RDC 2014-08-18 → 2014-08-18 (1 day) to sp500
+- GHC 2014-09-19 → 2014-09-21 (3 days) to sp500
+- JBL 2014-11-04 → 2014-11-04 (1 day) to sp500
+- BMS 2014-12-04 → 2014-12-04 (1 day) to sp500
+- ENDP 2015-01-27 → 2015-05-20 (114 days) to sp500
+- SWKS 2015-03-12 → 2015-05-20 (70 days) to sp500
+- HSIC 2015-03-18 → 2015-05-20 (64 days) to sp500
+- EQIX 2015-03-23 → 2015-05-20 (59 days) to sp500
+- HBI 2015-03-23 → 2015-05-20 (59 days) to sp500
+- SLG 2015-03-23 → 2015-05-20 (59 days) to sp500
+- O 2015-04-07 → 2015-05-20 (44 days) to sp500
+- ATI 2015-07-01 → 2015-07-01 (1 day) to sp500
+- JBHT 2015-07-01 → 2016-12-30 (549 days) to sp500
+- SIG 2015-07-29 → 2016-12-30 (521 days) to sp500
+- GME 2016-04-22 → 2016-04-24 (3 days) to sp500
+- DO 2016-09-30 → 2016-10-02 (3 days) to sp500
+- LM 2016-12-01 → 2016-12-01 (1 day) to sp500
+- OI 2016-12-01 → 2016-12-01 (1 day) to sp500
+- ROL 2018-10-01 → 2020-12-28 (820 days) to sp500
+- KEYS 2018-11-06 → 2018-11-12 (7 days) to sp500
+- ATO 2019-02-15 → 2020-12-28 (683 days) to sp500
+- AMG 2019-12-13 → 2019-12-22 (10 days) to sp500
+- MAC 2019-12-13 → 2019-12-22 (10 days) to sp500
+- TRIP 2019-12-13 → 2019-12-22 (10 days) to sp500
+- XEC 2020-02-27 → 2020-03-02 (5 days) to sp500
+- OKTA 2026-10-30 → 2026-11-03 (5 days) to sp500
+
+## sp600: 8 spans, 304 member-days given to a larger index
+
+- DISH 2023-06-19 → 2023-06-19 (1 day) to sp500
+- AAON 2024-05-03 → 2024-05-07 (5 days) to sp400
+- UA 2025-12-23 → 2026-01-30 (39 days) to sp400
+- UAA 2025-12-23 → 2026-01-30 (39 days) to sp400
+- CORT 2026-09-21 → onwards (84 days) to sp400
+- EAT 2026-09-21 → onwards (84 days) to sp400
+- GKOS 2026-11-04 → onwards (40 days) to sp400
+- PAYC 2026-12-02 → onwards (12 days) to sp400

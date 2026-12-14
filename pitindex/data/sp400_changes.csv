@@ -1,4 +1,7 @@
 date,action,ticker,name,reason
+2011-12-19,removed,BWA,,"index precedence: joined sp500 on 2011-12-19; the source dated it 2013-10-30: derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
+2011-12-19,removed,DLTR,,"index precedence: joined sp500 on 2011-12-19; the source dated it 2013-11-20: derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
+2011-12-19,removed,PRGO,,"index precedence: joined sp500 on 2011-12-19; the source dated it 2013-11-20: derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2012-01-05,removed,HANS,,rename → MNST: Hansen Natural renamed Monster Beverage.
 2012-01-05,added,MNST,,rename ← HANS: Hansen Natural renamed Monster Beverage.
 2012-01-13,removed,NDN,99¢ Only Stores,Market capitalization changes.
@@ -7,38 +10,39 @@ date,action,ticker,name,reason
 2012-02-03,added,POST,Post Holdings,Market capitalization changes.
 2012-03-26,removed,SUG,Southern Union,Market capitalization changes.
 2012-03-26,added,WXS,Wright Express,Market capitalization changes.
+2012-04-04,removed,FOSL,,"index precedence: joined sp500 on 2012-04-04; the source dated it 2013-11-20: derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2012-04-30,removed,AM,American Greetings,Market capitalization changes.
-2012-04-30,added,SVU,SUPERVALU,Market capitalization changes.
+2012-05-01,added,SVU,SUPERVALU,index precedence: left sp500 on 2012-05-01; the source dated it 2012-04-30: Market capitalization changes.
 2012-05-15,removed,TNB,Thomas & Betts,Acquisition.
 2012-05-15,added,TPX,Tempur-Pedic International,Acquisition.
+2012-06-05,removed,LRCX,,"index precedence: joined sp500 on 2012-06-05; the source dated it 2013-10-30: derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2012-06-28,removed,MNST,Monster Beverage,Corporate spin-off .
-2012-06-28,added,HSH,Hillshire Brands,Corporate spin-off .
 2012-06-29,removed,PCX,Patriot Coal,Corporate spin-off .
+2012-06-29,added,HSH,Hillshire Brands,index precedence: left sp500 on 2012-06-29; the source dated it 2012-06-28: Corporate spin-off .
 2012-07-31,removed,GPRO,Gen-Probe,Acquisition.
 2012-07-31,added,SWI,SolarWinds,Acquisition.
 2012-08-07,removed,LNCR,Lincare Holdings,Acquisition.
 2012-08-07,added,JAH,Jarden,Acquisition.
 2012-09-28,removed,PNR,Pentair,Corporate spin-off .
 2012-09-28,added,DV,DeVry,Corporate spin-off .
-2012-09-28,added,LXK,Lexmark,Corporate spin-off .
 2012-10-01,removed,KFY,Korn/Ferry,Market capitalization changes.
 2012-10-01,removed,PSS,Collective Brands,Acquisition.
 2012-10-01,added,ANR,Alpha Natural Resources,Market capitalization changes.
 2012-10-01,added,GWR,Genesee & Wyoming,Acquisition.
+2012-10-01,added,LXK,Lexmark,index precedence: left sp500 on 2012-10-01; the source dated it 2012-09-28: Corporate spin-off .
 2012-10-04,removed,PETM,PetSmart,Market capitalization changes.
 2012-10-04,added,CAB,Cabela's,Market capitalization changes.
 2012-12-11,removed,MRX,Medicis Pharmaceutical,Acquisition.
-2012-12-11,added,RRD,R.R. Donnelley,Acquisition.
+2012-12-12,added,RRD,R.R. Donnelley,index precedence: left sp500 on 2012-12-12; the source dated it 2012-12-11: Acquisition.
 2012-12-21,added,UNFI,United Natural Foods,Acquisition.
 2012-12-31,removed,ESI,ITT Educational Services,Corporate spin-off .
-2012-12-31,added,FII,Federated Investors,Corporate spin-off .
+2013-01-02,added,FII,Federated Investors,index precedence: left sp500 on 2013-01-02; the source dated it 2012-12-31: Corporate spin-off .
 2013-01-25,removed,AGL,,"derived from wiki revision diff (rev 534862350 @ 2013-01-25, prev 2012-12-21)"
-2013-01-25,added,GAS,,"derived from wiki revision diff (rev 534862350 @ 2013-01-25, prev 2012-12-21)"
 2013-01-29,removed,RAH,Ralcorp,Market capitalization changes.
 2013-01-29,added,EXR,Extra Space Storage,Market capitalization changes.
 2013-02-12,removed,SHAW,The Shaw Group,Acquisition.
 2013-02-12,added,PRI,Primerica,Acquisition.
-2013-02-28,removed,JEF,Jefferies Group,Market capitalization changes.
+2013-02-14,removed,PVH,,"index precedence: joined sp500 on 2013-02-14; the source dated it 2013-11-20: derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-02-28,added,KRC,Kilroy Realty,Market capitalization changes.
 2013-04-15,removed,WXS,,rename → WEX: Wright Express renamed WEX Inc.; NYSE ticker change effective 2013-04-15.
 2013-04-15,added,WEX,,rename ← WXS: Wright Express renamed WEX Inc.; NYSE ticker change effective 2013-04-15.
@@ -48,23 +52,23 @@ date,action,ticker,name,reason
 2013-05-08,added,DDD,3D Systems,Market capitalization changes.
 2013-05-23,removed,KSU,Kansas City Southern,Market capitalization changes.
 2013-05-23,removed,KWK,Quicksilver Resources,Market capitalization changes.
-2013-05-23,added,DF,Dean Foods,Market capitalization changes.
 2013-05-23,added,WWAV,WhiteWave Foods,Market capitalization changes.
+2013-05-24,added,DF,Dean Foods,index precedence: left sp500 on 2013-05-24; the source dated it 2013-05-23: Market capitalization changes.
 2013-05-30,removed,PXP,Plains Exploration & Production,Acquisition.
 2013-05-30,added,DPZ,Domino's Pizza,Acquisition.
 2013-06-21,removed,QLGC,QLogic,Market capitalization changes.
-2013-06-21,added,FHN,First Horizon National,Market capitalization changes.
+2013-06-24,added,FHN,First Horizon National,index precedence: left sp500 on 2013-06-24; the source dated it 2013-06-21: Market capitalization changes.
 2013-06-28,removed,FST,Forest Oil,Corporate spin-off .
-2013-06-28,added,APOL,Apollo Group,Corporate spin-off .
 2013-06-28,added,MNK,Mallinckrodt,Corporate spin-off .
+2013-07-01,added,APOL,Apollo Group,index precedence: left sp500 on 2013-07-01; the source dated it 2013-06-28: Corporate spin-off .
 2013-07-30,removed,GDI,Gardner Denver,Acquisition.
 2013-07-30,added,SLXP,Salix Pharmaceuticals,Acquisition.
 2013-08-30,removed,STRA,Strayer Education,Corporate spin-off .
 2013-08-30,added,MUSA,Murphy USA,Corporate spin-off .
 2013-09-20,removed,AME,Ametek,Market capitalization changes.
 2013-09-20,removed,VRTX,Vertex Pharmaceuticals,Market capitalization changes.
-2013-09-20,added,AMD,Advanced Micro Devices,Market capitalization changes.
 2013-09-20,added,SAI,SAIC,Market capitalization changes.
+2013-09-23,added,AMD,Advanced Micro Devices,index precedence: left sp500 on 2013-09-23; the source dated it 2013-09-20: Market capitalization changes.
 2013-09-26,removed,SFD,Smithfield Foods,Acquisition.
 2013-09-26,added,CBST,Cubist Pharmaceuticals,Acquisition.
 2013-09-27,removed,BKS,Barnes & Noble,Market capitalization changes.
@@ -78,20 +82,17 @@ date,action,ticker,name,reason
 2013-10-30,removed,BEZ,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,BJ,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,BUCY,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
-2013-10-30,removed,BWA,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,CBB,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,CECO,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,CPO,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,CUZ,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,EXBD,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
-2013-10-30,removed,GAS,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,JCG,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,JOYG,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,JWA,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,KCI,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,KND,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,LKQX,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
-2013-10-30,removed,LRCX,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,NAL,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,NCI,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
 2013-10-30,removed,NST,,"derived from wiki revision diff (rev 579407482 @ 2013-10-30, prev 2013-07-25)"
@@ -127,15 +128,11 @@ date,action,ticker,name,reason
 2013-11-04,added,AOS,A.O. Smith,Acquisition.
 2013-11-20,removed,BLUD,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,BYD,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,CMG,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,DLTR,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,DPL,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,DRIV,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,DYN,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,EK,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,EW,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,EXH,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,FOSL,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,FTO,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,HHS,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,LZ,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
@@ -143,8 +140,6 @@ date,action,ticker,name,reason
 2013-11-20,removed,NYB,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,PACW,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,PPDI,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,PRGO,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
-2013-11-20,removed,PVH,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,RDK,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,RYL,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
 2013-11-20,removed,SRX,,"derived from wiki revision diff (rev 582546939 @ 2013-11-20, prev 2013-10-30)"
@@ -190,13 +185,13 @@ date,action,ticker,name,reason
 2013-12-20,removed,MHK,Mohawk Industries,Market capitalization changes.
 2013-12-20,removed,RGS,Regis,Market capitalization changes.
 2013-12-20,removed,SCHL,Scholastic,Market capitalization changes.
-2013-12-20,added,ANF,Abercrombie & Fitch,Market capitalization changes.
 2013-12-20,added,BC,Brunswick,Market capitalization changes.
 2013-12-20,added,JDSU,JDS Uniphase,Market capitalization changes.
 2013-12-20,added,ODFL,Old Dominion Freight Line,Market capitalization changes.
-2013-12-20,added,TER,Teradyne,Market capitalization changes.
 2013-12-23,removed,NVE,NV Energy,Acquisition.
+2013-12-23,added,ANF,Abercrombie & Fitch,index precedence: left sp500 on 2013-12-23; the source dated it 2013-12-20: Market capitalization changes.
 2013-12-23,added,HAIN,The Hain Celestial Group,Acquisition.
+2013-12-23,added,TER,Teradyne,index precedence: left sp500 on 2013-12-23; the source dated it 2013-12-20: Market capitalization changes.
 2014-01-02,removed,LPS,Lender Processing Services,Acquisition.
 2014-01-02,added,RNR,RenaissanceRe,Acquisition.
 2014-01-23,removed,TSCO,Tractor Supply,Market capitalization changes.
@@ -214,16 +209,16 @@ date,action,ticker,name,reason
 2014-03-21,removed,GMCR,Keurig Green Mountain,Market capitalization changes.
 2014-03-21,removed,MATX,Matson,Market capitalization changes.
 2014-03-21,added,KATE,Kate Spade & Company,Market capitalization changes.
-2014-03-21,added,WPX,WPX Energy,Market capitalization changes.
+2014-03-24,added,WPX,WPX Energy,index precedence: left sp500 on 2014-03-24; the source dated it 2014-03-21: Market capitalization changes.
 2014-04-01,removed,BRE,BRE Properties,Acquisition.
 2014-04-01,removed,ESS,Essex Property Trust,Acquisition.
-2014-04-01,added,CLF,Cleveland-Cliffs,Acquisition.
 2014-04-01,added,FEIC,FEI Company,Acquisition.
+2014-04-02,added,CLF,Cleveland-Cliffs,index precedence: left sp500 on 2014-04-02; the source dated it 2014-04-01: Acquisition.
 2014-04-17,removed,SGMS,Scientific Games,Acquisition.
 2014-04-17,added,UMPQ,Umpqua Holdings,Acquisition.
 2014-04-30,removed,ANR,Alpha Natural Resources,Corporate spin-off .
 2014-04-30,added,POL,PolyOne,Corporate spin-off .
-2014-04-30,added,SLM,SLM,Corporate spin-off .
+2014-05-01,added,SLM,SLM,index precedence: left sp500 on 2014-05-01; the source dated it 2014-04-30: Corporate spin-off .
 2014-05-28,removed,UTIW,UTi Worldwide,Corporate spin-off .
 2014-05-28,added,WPG,Washington Prime Group,Corporate spin-off .
 2014-05-30,removed,BGC,General Cable,Corporate spin-off .
@@ -247,11 +242,11 @@ date,action,ticker,name,reason
 2014-06-30,added,LHO,LaSalle Hotel Properties,Corporate spin-off .
 2014-06-30,added,TMST,Timken Company,Corporate spin-off .
 2014-07-01,removed,MLM,Martin Marietta Materials,Market capitalization changes.
-2014-07-01,added,X,United States Steel,Market capitalization changes.
+2014-07-02,added,X,United States Steel,index precedence: left sp500 on 2014-07-02; the source dated it 2014-07-01: Market capitalization changes.
 2014-08-14,removed,HSH,Hillshire Brands,Acquisition.
 2014-08-14,added,ULTI,Ultimate Software Group,Acquisition.
 2014-08-18,removed,MNK,Mallinckrodt,Market capitalization changes.
-2014-08-18,added,RDC,Rowan,Market capitalization changes.
+2014-08-19,added,RDC,Rowan,index precedence: left sp500 on 2014-08-19; the source dated it 2014-08-18: Market capitalization changes.
 2014-09-03,removed,MCRS,MICROS Systems,Market capitalization changes.
 2014-09-03,added,CNC,Centene,Market capitalization changes.
 2014-09-19,removed,UHS,Universal Health Services,Market capitalization changes.
@@ -259,7 +254,7 @@ date,action,ticker,name,reason
 2014-09-19,removed,WABC,Westamerica Bancorporation,Market capitalization changes.
 2014-09-19,added,BTU,Peabody Energy,Market capitalization changes.
 2014-09-19,added,CGNX,Cognex,Market capitalization changes.
-2014-09-19,added,GHC,Graham Holdings,Market capitalization changes.
+2014-09-22,added,GHC,Graham Holdings,index precedence: left sp500 on 2014-09-22; the source dated it 2014-09-19: Market capitalization changes.
 2014-09-30,removed,BBG,Bill Barrett Corporation,Bill Barrett's market capitalization is below $1.2 billion.
 2014-09-30,added,CDK,CDK Global Inc.,Bill Barrett's market capitalization is below $1.2 billion.
 2014-10-17,removed,URS,URS,Market capitalization changes.
@@ -269,21 +264,28 @@ date,action,ticker,name,reason
 2014-10-31,added,HYH,Halyard Health,Corporate spin-off .
 2014-10-31,added,KEYS,Keysight Technologies,Corporate spin-off .
 2014-11-04,removed,TWTC,TW Telecom,Acquisition.
-2014-11-04,added,JBL,Jabil Circuit,Acquisition.
+2014-11-05,added,JBL,Jabil Circuit,index precedence: left sp500 on 2014-11-05; the source dated it 2014-11-04: Acquisition.
 2014-11-24,removed,BYI,Bally Technologies,Acquisition.
 2014-11-24,added,WNR,Western Refining,Acquisition.
 2014-11-28,removed,RYAM,Rayonier Advanced Materials,Acquisition.
 2014-11-28,added,CRC,California Resources Corporation,Acquisition.
 2014-12-04,removed,CNQR,Concur Technologies,Acquisition.
 2014-12-04,removed,TIBX,TIBCO Software,Acquisition.
-2014-12-04,added,BMS,Bemis,Acquisition.
 2014-12-04,added,TYL,Tyler Technologies,Acquisition.
+2014-12-05,added,BMS,Bemis,index precedence: left sp500 on 2014-12-05; the source dated it 2014-12-04: Acquisition.
 2014-12-08,removed,CPWR,Compuware,Acquisition.
 2014-12-08,added,IPGP,IPG Photonics,Acquisition.
 2014-12-09,added,THS,TreeHouse Foods,Acquisition.
 2014-12-16,removed,CVEO,Civeo,Corporate spin-off .
 2014-12-16,added,KLXI,KLX,Corporate spin-off .
+2015-01-27,removed,ENDP,,"index precedence: joined sp500 on 2015-01-27; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
+2015-03-12,removed,SWKS,,"index precedence: joined sp500 on 2015-03-12; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
+2015-03-18,removed,HSIC,,"index precedence: joined sp500 on 2015-03-18; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
+2015-03-23,removed,EQIX,,"index precedence: joined sp500 on 2015-03-23; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
+2015-03-23,removed,HBI,,"index precedence: joined sp500 on 2015-03-23; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
+2015-03-23,removed,SLG,,"index precedence: joined sp500 on 2015-03-23; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-04-07,removed,IGT,International Game Technology,manual override: Acquired by GTECH plc (closed 2015-04-07); the successor IGT plc is UK-domiciled and not eligible for S&P US indices.
+2015-04-07,removed,O,,"index precedence: joined sp500 on 2015-04-07; the source dated it 2015-05-21: derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-04-07,removed,SLXP,Salix Pharmaceuticals,Salix Pharmaceuticals was acquired by Valeant Pharmaceuticals.
 2015-04-07,added,CNO,CNO Financial Group,Salix Pharmaceuticals was acquired by Valeant Pharmaceuticals.
 2015-04-24,removed,CLF,Cliffs Natural Resources,Windstream Holdings completed the corporate spin-off of Communications Sales & Leasing; Cliffs Natural Resources removed due to market cap adjustments
@@ -298,24 +300,17 @@ date,action,ticker,name,reason
 2015-05-21,removed,CBST,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,CRR,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,CVD,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,ENDP,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,EQIX,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,GMT,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,GNTX,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,GPN,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,HBI,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,HSIC,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,HUBB,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,IRF,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,JWA,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,LRY,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,MANT,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,MWW,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,O,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,PL,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,RFMD,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,SLG,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
-2015-05-21,removed,SWKS,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,UA,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,VCLK,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
 2015-05-21,removed,WMS,,"derived from wiki revision diff (rev 663446281 @ 2015-05-21, prev 2015-04-13)"
@@ -365,14 +360,17 @@ date,action,ticker,name,reason
 2015-06-30,added,CABO,Cable One,Graham Holdings Company completed the corporate spin-off of Cable One. Graham Holdings remained in the S&P MidCap 400 following the distribution.
 2015-06-30,added,CC,Chemours,E. I. du Pont de Nemours and Co. completed the corporate spin-off of Chemours.
 2015-06-30,added,EPC,Edgewell Personal Care,"Energizer completed the corporate spin-off of ""new"" Energizer. Post spin, the parent company changed its name to Edgewell Personal Care Co. and trade under the symbol ""EPC"". It remained in the S&P MidCap 400 following the distribution."
+2015-07-01,removed,JBHT,,"index precedence: joined sp500 on 2015-07-01; the source dated it 2016-12-31: derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2015-07-01,removed,UNT,Unit,NiSource completed the corporate spin-off of Columbia Pipeline Group. NiSource remained in the S&P 500 and Columbia Pipeline was added to the S&P 500.
-2015-07-01,added,ATI,Allegheny Technologies,NiSource completed the corporate spin-off of Columbia Pipeline Group. NiSource remained in the S&P 500 and Columbia Pipeline was added to the S&P 500.
+2015-07-02,added,ATI,Allegheny Technologies,index precedence: left sp500 on 2015-07-02; the source dated it 2015-07-01: NiSource completed the corporate spin-off of Columbia Pipeline Group. NiSource remained in the S&P 500 and Columbia Pipeline was added to the S&P 500.
 2015-07-08,removed,AAP,Advance Auto Parts,Dollar Tree acquired Family Dollar Stores. Advance Auto Parts moved to the S&P 500 to replace Family Dollar Stores.
 2015-07-08,removed,ADVS,Advent Software,SS&C Technologies Holdings acquired Advent Software.
 2015-07-08,added,JACK,Jack in the Box,Dollar Tree acquired Family Dollar Stores. Advance Auto Parts moved to the S&P 500 to replace Family Dollar Stores.
 2015-07-08,added,WST,West Pharmaceutical Services,SS&C Technologies Holdings acquired Advent Software.
+2015-07-29,removed,SIG,,"index precedence: joined sp500 on 2015-07-29; the source dated it 2016-12-31: derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2015-07-30,removed,TMST,Timken Company,Endurance Specialty Holdings acquired Montpelier Re Holdings.
 2015-07-30,added,ENH,Endurance Specialty Holdings,Endurance Specialty Holdings acquired Montpelier Re Holdings.
+2015-10-28,removed,HCC,HCC Insurance Holdings,manual override: Acquired by Tokio Marine: the merger took effect on 2015-10-27 (8-K and NYSE Form 25 of that day). The revision diffs remove it only on 2016-12-31 (pitindex#4).
 2015-11-02,removed,CYN,City National Corp,Royal Bank of Canada acquired City National.
 2015-11-02,added,MKTX,MarketAxess,Royal Bank of Canada acquired City National.
 2015-11-18,removed,ROVI,Rovi,Synchrony Financial replaced Genworth Financial in the S&P 500.
@@ -426,7 +424,7 @@ date,action,ticker,name,reason
 2016-04-18,removed,JAH,Jarden,"Newell Rubbermaid acquired Jarden. Ulta Salon, Cosmetics & Fragrance replaced Tenet Healthcare in the S&P 500."
 2016-04-18,added,THC,Tenet Healthcare,"Newell Rubbermaid acquired Jarden. Ulta Salon, Cosmetics & Fragrance replaced Tenet Healthcare in the S&P 500."
 2016-04-22,removed,GPN,Global Payments Inc,Global Payments acquired Heartland Payment Systems.
-2016-04-22,added,GME,GameStop,Global Payments acquired Heartland Payment Systems.
+2016-04-25,added,GME,GameStop,index precedence: left sp500 on 2016-04-25; the source dated it 2016-04-22: Global Payments acquired Heartland Payment Systems.
 2016-05-03,removed,AYI,Acuity Brands,"Acuity Brands replaced ADT. in the S&P 500. Apollo Global Management, LLC acquired ADT."
 2016-05-03,added,VSAT,ViaSat,"Acuity Brands replaced ADT. in the S&P 500. Apollo Global Management, LLC acquired ADT."
 2016-05-04,removed,SPW,,"derived from wiki revision diff (rev 718663041 @ 2016-05-04, prev 2016-03-29)"
@@ -468,8 +466,8 @@ date,action,ticker,name,reason
 2016-09-27,removed,RRD,RR Donnelley,R.R. Donnelly & Sons is spinning off certain operations and assets.
 2016-09-27,added,SBH,Sally Beauty,R.R. Donnelly & Sons is spinning off certain operations and assets.
 2016-09-30,removed,PLCM,Polycom,"Siris Capital Group acquired Polycom. Coty, Inc. replaced Diamond Offshore in the S&P 500 index."
-2016-09-30,added,DO,Diamond Offshore Drilling,"Siris Capital Group acquired Polycom. Coty, Inc. replaced Diamond Offshore in the S&P 500 index."
 2016-10-03,removed,ANF,Abercrombie & Fitch,Air Products and Chemicals completed the corporate spin-off of Versum Materials. Air Products and Chemicals remained in the S&P 500 post Corporate spin-off .
+2016-10-03,added,DO,Diamond Offshore Drilling,"index precedence: left sp500 on 2016-10-03; the source dated it 2016-09-30: Siris Capital Group acquired Polycom. Coty, Inc. replaced Diamond Offshore in the S&P 500 index."
 2016-10-03,added,VSM,Versum Materials,Air Products and Chemicals completed the corporate spin-off of Versum Materials. Air Products and Chemicals remained in the S&P 500 post Corporate spin-off .
 2016-10-05,removed,CYH,Community Health Systems,Cousins Properties acquired Parkway Properties.
 2016-10-05,added,CUZ,Cousins Properties,Cousins Properties acquired Parkway Properties.
@@ -482,9 +480,9 @@ date,action,ticker,name,reason
 2016-11-28,removed,LXK,Lexmark,Apex Technology and PAG Asia Capital acquired Lexmark International.
 2016-11-28,added,LFUS,Littelfuse,Apex Technology and PAG Asia Capital acquired Lexmark International.
 2016-12-01,removed,MAA,Market capitalization changes.,
-2016-12-01,added,LM,Legg Mason,"AmSurg replaced Legg Mason in the S&P 500, and Legg Mason replaced AmSurg in the S&P MidCap 400. AmSurg acquired Envision Healthcare Holdings. Post merger, AmSurg changed its name to Envision Healthcare Corporation."
-2016-12-01,added,OI,Owens-Illinois,
 2016-12-01,added,PZZA,Papa John's Pizza,"Papa John's International replaced Post Properties in the S&P MidCap 400, and Wingstop replaced Papa John's International in the S&P SmallCap 600. Mid-America Apartment Communities acquired Post Properties."
+2016-12-02,added,LM,Legg Mason,"index precedence: left sp500 on 2016-12-02; the source dated it 2016-12-01: AmSurg replaced Legg Mason in the S&P 500, and Legg Mason replaced AmSurg in the S&P MidCap 400. AmSurg acquired Envision Healthcare Holdings. Post merger, AmSurg changed its name to Envision Healthcare Corporation."
+2016-12-02,added,OI,Owens-Illinois,index precedence: left sp500 on 2016-12-02; the source dated it 2016-12-01
 2016-12-06,removed,IM,Ingram Micro,Tianjin Tianhai Investment Company acquired Ingram Micro.
 2016-12-06,removed,TLN,Talen Energy,Riverstone Holdings LLC acquired Talen Energy.
 2016-12-06,added,GMED,Globus Medical,Riverstone Holdings LLC acquired Talen Energy.
@@ -492,19 +490,16 @@ date,action,ticker,name,reason
 2016-12-31,removed,ANN,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,CNW,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,GMT,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
-2016-12-31,removed,HCC,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,HLX,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,HME,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,HMSY,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,HUB.B,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,INFA,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,ITRI,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
-2016-12-31,removed,JBHT,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,JDSU,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,OCR,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,RKT,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,ROSE,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
-2016-12-31,removed,SIG,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,SPXC,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,TDW,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
 2016-12-31,removed,THOR,,"derived from wiki revision diff (rev 757637907 @ 2016-12-31, prev 2016-11-14)"
@@ -581,6 +576,8 @@ date,action,ticker,name,reason
 2017-04-29,added,UNIT,,"derived from wiki revision diff (rev 777894592 @ 2017-04-29, prev 2017-03-22)"
 2017-05-16,removed,NE,Noble Corporation,Ashland Global Holdings completed the corporate spin-off of its remaining stake in Valvoline.
 2017-05-16,added,VVV,Valvoline,Ashland Global Holdings completed the corporate spin-off of its remaining stake in Valvoline.
+2017-05-24,removed,DV,,rename → ATGE: DeVry Education Group renamed Adtalem Global Education effective 2017-05-23 (8-K of 2017-05-24); NYSE ticker ATGE from 2017-05-24.
+2017-05-24,added,ATGE,,rename ← DV: DeVry Education Group renamed Adtalem Global Education effective 2017-05-23 (8-K of 2017-05-24); NYSE ticker ATGE from 2017-05-24.
 2017-06-02,removed,JCP,J. C. Penney,IHS Markit replaced TEGNA in the S&P 500.
 2017-06-02,removed,TIME,Time Inc.,TEGNA completed the corporate spin-off of Cars.com.
 2017-06-02,removed,VAL,Valspar,Sherwin-Williams acquired Valspar.
@@ -633,9 +630,7 @@ date,action,ticker,name,reason
 2017-10-02,removed,PRXL,PAREXEL,Pamplona Capital Management acquired PAREXEL.
 2017-10-02,added,SIX,Six Flags,Pamplona Capital Management acquired PAREXEL.
 2017-10-02,added,STL,Sterling Bancorp,Sterling Bancorp acquired Astoria Financial .
-2017-10-25,removed,DV,,"derived from wiki revision diff (rev 807080579 @ 2017-10-25, prev 2017-09-21)"
 2017-10-25,removed,TCB,,"derived from wiki revision diff (rev 807080579 @ 2017-10-25, prev 2017-09-21)"
-2017-10-25,added,ATGE,,"derived from wiki revision diff (rev 807080579 @ 2017-10-25, prev 2017-09-21)"
 2017-10-25,added,TCF,,"derived from wiki revision diff (rev 807080579 @ 2017-10-25, prev 2017-09-21)"
 2017-11-22,removed,BRCD,Brocade Communications Systems,Broadcom Limited acquired Brocade Communications Systems.
 2017-11-22,added,MKSI,MKS Instruments,Broadcom Limited acquired Brocade Communications Systems.
@@ -719,18 +714,19 @@ date,action,ticker,name,reason
 2018-09-18,added,WTW,WW International,Boeing acquired KLX.
 2018-09-20,removed,EDR,Education Realty Trust,Greystar Real Estate Partners acquired Education Realty Trust.
 2018-09-20,added,RLGY,Realogy,Greystar Real Estate Partners acquired Education Realty Trust.
+2018-10-01,removed,ROL,,"index precedence: joined sp500 on 2018-10-01; the source dated it 2020-12-29: derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2018-10-10,removed,CVG,Convergys,SYNNEX Corporation acquired Convergys.
 2018-10-10,added,PENN,Penn National Gaming,SYNNEX Corporation acquired Convergys.
 2018-10-11,removed,FTNT,Fortinet,Fortinet replaced Envision Healthcare Corp. in the S&P 500.
 2018-10-11,added,ASGN,ASGN,Fortinet replaced Envision Healthcare Corp. in the S&P 500.
 2018-10-19,removed,HYH,,"derived from wiki revision diff (rev 864769773 @ 2018-10-19, prev 2018-09-26)"
 2018-10-19,added,AVNS,,"derived from wiki revision diff (rev 864769773 @ 2018-10-19, prev 2018-09-26)"
+2018-11-06,removed,KEYS,Keysight Technologies,index precedence: joined sp500 on 2018-11-06; the source dated it 2018-11-13: Keysight replaced CA Inc. in the S&P 500.
 2018-11-06,removed,LPNT,LifePoint Health,Insperity replaced LifePointHealth.
 2018-11-06,added,NSP,Insperity,Insperity replaced LifePointHealth.
 2018-11-12,removed,UNFI,United Natural Foods,United Natural Foods replaced MiMedx in the S&P SmallCap 600.
 2018-11-12,added,MTZ,MasTec,United Natural Foods replaced MiMedx in the S&P SmallCap 600.
 2018-11-13,removed,JKHY,Jack Henry & Associates,EQT replaced Jack Henry & Associates in the S&P MidCap 400.
-2018-11-13,removed,KEYS,Keysight Technologies,Keysight replaced CA Inc. in the S&P 500.
 2018-11-13,added,EQT,EQT Corporation,EQT replaced Jack Henry & Associates in the S&P MidCap 400.
 2018-11-13,added,ETRN,Equitrans Midstream,Equitrans Midstream Corp. was added to the S&P MidCap 400.
 2018-11-13,added,LGND,Ligand Pharmaceuticals,Keysight replaced CA Inc. in the S&P 500.
@@ -757,6 +753,7 @@ date,action,ticker,name,reason
 2019-02-06,added,BRX,Brixmor Property Group,CenterPoint Energy acquired Vectren.
 2019-02-11,removed,DNB,Dun & Bradstreet Corp,Cannae Holdings acquired Dun & Bradstreet.
 2019-02-11,added,CVET,Covetrus,Cannae Holdings acquired Dun & Bradstreet.
+2019-02-15,removed,ATO,,"index precedence: joined sp500 on 2019-02-15; the source dated it 2020-12-29: derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2019-02-21,removed,AHL,Aspen Insurance Holdings,Apollo Global Management acquired Aspen Insurance Holdings.
 2019-02-21,added,AMED,Amedisys,Apollo Global Management acquired Aspen Insurance Holdings.
 2019-02-27,removed,WAB,Wabtec,Market capitalization changes.
@@ -845,14 +842,14 @@ date,action,ticker,name,reason
 2019-12-13,removed,STE,STERIS plc,Market capitalization changes.
 2019-12-13,removed,SWN,Southwestern Energy,Market capitalization changes.
 2019-12-13,removed,ZBRA,Zebra Technologies,Market capitalization changes.
-2019-12-13,added,AMG,Affiliated Managers Group,Market capitalization changes.
 2019-12-13,added,ARWR,Arrowhead Pharmaceuticals,Market capitalization changes.
 2019-12-13,added,LEA,Lear Corp,Market capitalization changes.
 2019-12-13,added,LOPE,Grand Canyon Education,Market capitalization changes.
-2019-12-13,added,MAC,Macerich Co.,Market capitalization changes.
-2019-12-13,added,TRIP,TripAdvisor,Market capitalization changes.
 2019-12-17,removed,UNIT,Uniti Group,Market capitalization changes.
 2019-12-17,added,COLM,Columbia Sportswear,Market capitalization changes.
+2019-12-23,added,AMG,Affiliated Managers Group,index precedence: left sp500 on 2019-12-23; the source dated it 2019-12-13: Market capitalization changes.
+2019-12-23,added,MAC,Macerich Co.,index precedence: left sp500 on 2019-12-23; the source dated it 2019-12-13: Market capitalization changes.
+2019-12-23,added,TRIP,TripAdvisor,index precedence: left sp500 on 2019-12-23; the source dated it 2019-12-13: Market capitalization changes.
 2019-12-26,removed,GWR,Genesee & Wyoming,Market capitalization changes.
 2019-12-26,added,RH,RH,Market capitalization changes.
 2019-12-27,removed,AKRX,,"derived from wiki revision diff (rev 932594637 @ 2019-12-27, prev 2019-11-10)"
@@ -865,7 +862,7 @@ date,action,ticker,name,reason
 2020-02-07,removed,ALEX,Alexander & Baldwin,Generac Holdings replaced Alexander & Baldwin.
 2020-02-07,added,GNRC,Generac Holdings,Generac Holdings replaced Alexander & Baldwin.
 2020-02-27,removed,CHK,Chesapeake Energy,Market capitalization changes.
-2020-02-27,added,XEC,Cimarex Energy,Market capitalization changes.
+2020-03-03,added,XEC,Cimarex Energy,index precedence: left sp500 on 2020-03-03; the source dated it 2020-02-27: Market capitalization changes.
 2020-03-26,removed,HPT,,"derived from wiki revision diff (rev 947396937 @ 2020-03-26, prev 2020-01-31)"
 2020-03-26,removed,WTR,,"derived from wiki revision diff (rev 947396937 @ 2020-03-26, prev 2020-01-31)"
 2020-03-26,added,SVC,,"derived from wiki revision diff (rev 947396937 @ 2020-03-26, prev 2020-01-31)"
@@ -965,13 +962,11 @@ date,action,ticker,name,reason
 2020-12-21,added,AIRC,Apartment Income REIT,Inspire Brands acquired Dunkin' Brands Group.
 2020-12-29,removed,AAN,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,AKRX,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
-2020-12-29,removed,ATO,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,BID,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,ERI,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,GME,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,ISCA,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,ODP,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
-2020-12-29,removed,ROL,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,SNH,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
 2020-12-29,removed,TCO,Taubman Centers,Simon Property Group acquired Taubman Centers.
 2020-12-29,removed,VSM,,"derived from wiki revision diff (rev 997074539 @ 2020-12-29, prev 2020-11-23)"
@@ -1071,7 +1066,9 @@ date,action,ticker,name,reason
 2021-09-20,added,PRGO,Perrigo,Market capitalization changes.
 2021-09-20,added,TNDM,Tandem Diabetes Care,Market capitalization changes.
 2021-09-20,added,UNM,Unum,Market capitalization changes.
+2021-10-05,removed,RBC,,rename → RRX: Regal Beloit renamed Regal Rexnord; NYSE ticker RRX from 2021-10-05 (8-K of 2021-10-07).
 2021-10-05,removed,XEC,Cimarex Energy,Cabot Oil & Gas acquired Cimarex Energy.
+2021-10-05,added,RRX,,rename ← RBC: Regal Beloit renamed Regal Rexnord; NYSE ticker RRX from 2021-10-05 (8-K of 2021-10-07).
 2021-10-05,added,SPWR,SunPower,Cabot Oil & Gas acquired Cimarex Energy.
 2021-10-22,removed,TREE,LendingTree,Market capitalization changes.
 2021-10-22,added,KRG,Kite Realty Group Trust,Market capitalization changes.
@@ -1106,9 +1103,7 @@ date,action,ticker,name,reason
 2021-12-28,removed,COR,CoreSite,American Tower acquired CoreSite Realty.
 2021-12-28,added,VOYA,Voya Financial,American Tower acquired CoreSite Realty.
 2021-12-31,removed,BRKS,,"derived from wiki revision diff (rev 1062911677 @ 2021-12-31, prev 2021-11-17)"
-2021-12-31,removed,RBC,,"derived from wiki revision diff (rev 1062911677 @ 2021-12-31, prev 2021-11-17)"
 2021-12-31,added,AZTA,,"derived from wiki revision diff (rev 1062911677 @ 2021-12-31, prev 2021-11-17)"
-2021-12-31,added,RRX,,"derived from wiki revision diff (rev 1062911677 @ 2021-12-31, prev 2021-11-17)"
 2022-01-04,removed,CIT,CIT Group,First Citizens BancShares acquired CIT Group.
 2022-01-04,added,CALX,Calix,First Citizens BancShares acquired CIT Group.
 2022-02-01,removed,CMP,Compass Minerals,Market capitalization changes.
@@ -1571,7 +1566,7 @@ date,action,ticker,name,reason
 2026-10-06,removed,TWLO,Twilio,Market capitalization change.
 2026-10-06,added,CTVA,Corteva,Market capitalization change.
 2026-10-06,added,FORM,FormFactor,Market capitalization change.
-2026-11-04,removed,OKTA,"Okta, Inc.",Market capitalization change.
+2026-10-30,removed,OKTA,"Okta, Inc.",index precedence: joined sp500 on 2026-10-30; the source dated it 2026-11-04: Market capitalization change.
 2026-11-04,added,GKOS,Glaukos,Market capitalization change.
 2026-11-11,removed,ROKU,"Roku, Inc.",S&P 500 constituent Fox Corporation acquired Roku.
 2026-11-11,added,JHX,James Hardie Industries,S&P 500 constituent Fox Corporation acquired Roku.
@@ -1581,7 +1576,7 @@ date,action,ticker,name,reason
 2026-11-19,added,HZN,,"derived from wiki revision diff (rev 1386547802 @ 2026-11-19, prev 2026-10-22)"
 2026-12-01,removed,VAL,Valaris,Transocean acquired Valaris.
 2026-12-01,added,RIG,Transocean,Transocean acquired Valaris.
-2026-12-02,removed,SN,SharkNinja,SharkNinja moved to the S&P 500 to replace AES Corporation . Paycom Software moved from the S&P SmallCap 600.
-2026-12-02,added,PAYC,Paycom Software,SharkNinja moved to the S&P 500 to replace AES Corporation . Paycom Software moved from the S&P SmallCap 600.
+2026-12-02,removed,SN,SharkNinja,Market capitalization change.
+2026-12-02,added,PAYC,Paycom,Market capitalization change.
 2026-12-06,removed,TCBI,,"derived from wiki revision diff (rev 1389982048 @ 2026-12-06, prev 2026-11-19)"
 2026-12-06,added,TXCP,,"derived from wiki revision diff (rev 1389982048 @ 2026-12-06, prev 2026-11-19)"

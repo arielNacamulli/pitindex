@@ -529,7 +529,6 @@ date,action,ticker,name,reason
 2015-12-28,removed,ALTR,,derived from seed snapshot diff
 2015-12-29,added,CHD,,derived from seed snapshot diff
 2016-01-04,added,CCEP,,derived from seed snapshot diff
-2016-01-04,added,CPRI,,derived from seed snapshot diff
 2016-01-05,removed,FOSL,,derived from seed snapshot diff
 2016-01-05,added,WLTW,,derived from seed snapshot diff
 2016-01-19,added,EXR,,derived from seed snapshot diff
@@ -670,13 +669,12 @@ date,action,ticker,name,reason
 2018-08-28,added,ANET,,derived from seed snapshot diff
 2018-09-12,removed,XL,,derived from seed snapshot diff
 2018-09-17,added,WCG,,derived from seed snapshot diff
-2018-09-19,removed,KORS,,derived from seed snapshot diff
 2018-10-01,removed,ANDV,,derived from seed snapshot diff
 2018-10-01,added,ROL,,derived from seed snapshot diff
 2018-10-11,removed,EVHC,,derived from seed snapshot diff
 2018-10-11,added,FTNT,,derived from seed snapshot diff
-2018-10-31,removed,PX,,derived from seed snapshot diff
-2018-10-31,added,LIN,Linde plc,manual override: Compensating add for the PX -> LIN rename: the fja05680 seed records the PX removal on its own but never adds LIN. Under conditional rename semantics (DESIGN.md par. 4) the rename no-ops once PX is already gone; this event restores LIN at the correct date.
+2018-10-31,removed,PX,,rename → LIN: Praxair + Linde merger forming Linde plc; the seed dataset removes PX but does not capture the LIN add.
+2018-10-31,added,LIN,,rename ← PX: Praxair + Linde merger forming Linde plc; the seed dataset removes PX but does not capture the LIN add.
 2018-11-06,removed,CA,,derived from seed snapshot diff
 2018-11-06,added,KEYS,,derived from seed snapshot diff
 2018-11-13,removed,EQT,,derived from seed snapshot diff
@@ -689,7 +687,9 @@ date,action,ticker,name,reason
 2018-12-03,added,MXIM,,derived from seed snapshot diff
 2018-12-21,removed,ESRX,,derived from seed snapshot diff
 2018-12-24,added,CE,,derived from seed snapshot diff
+2019-01-02,removed,KORS,,rename → CPRI: Michael Kors Holdings renamed Capri Holdings; NYSE ticker CPRI from 2019-01-02 (8-K of 2018-12-31).
 2019-01-02,removed,SCG,,derived from seed snapshot diff
+2019-01-02,added,CPRI,,rename ← KORS: Michael Kors Holdings renamed Capri Holdings; NYSE ticker CPRI from 2019-01-02 (8-K of 2018-12-31).
 2019-01-02,added,FRC,,derived from seed snapshot diff
 2019-01-18,removed,PCG,Pacific Gas & Electric Company,Pacific Gas & Electric Company filed for bankruptcy.
 2019-01-18,added,TFX,Teleflex,Pacific Gas & Electric Company filed for bankruptcy.
@@ -831,8 +831,8 @@ date,action,ticker,name,reason
 2021-12-20,added,FDS,FactSet,Market capitalization changes.
 2021-12-20,added,SBNY,Signature Bank,Market capitalization changes.
 2021-12-20,added,SEDG,SolarEdge,Market capitalization changes.
-2022-01-10,removed,WLTW,Willis Towers Watson,Willis Towers Watson changed its ticker symbol from WLTW to WTW.
-2022-01-10,added,WTW,Willis Towers Watson,Willis Towers Watson changed its ticker symbol from WLTW to WTW.
+2022-01-10,removed,WLTW,Willis Towers Watson,"rename → WTW: Willis Towers Watson ticker change on Nasdaq, at the open of 2022-01-10 (8-K of 2022-01-07)."
+2022-01-10,added,WTW,Willis Towers Watson,"rename ← WLTW: Willis Towers Watson ticker change on Nasdaq, at the open of 2022-01-10 (8-K of 2022-01-07)."
 2022-02-02,added,CEG,Constellation Energy,Exelon completed the corporate spin-off of Constellation Energy.
 2022-02-03,removed,GPS,Gap,Market capitalization changes.
 2022-02-14,removed,VIAC,,rename → PARA: ViacomCBS renamed Paramount Global.
@@ -1043,5 +1043,5 @@ date,action,ticker,name,reason
 2026-12-02,added,SN,SharkNinja,"A consortium, including Global Infrastructure Partners and EQT Infrastructure, acquired AES Corp."
 2026-12-04,removed,TECH,Bio-Techne,Merck KGaA acquired Bio-Techne.
 2026-12-04,added,RKT,Rocket Companies,Merck KGaA acquired Bio-Techne.
-2026-12-07,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
-2026-12-07,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"
+2026-12-14,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
+2026-12-14,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"

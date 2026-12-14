@@ -312,7 +312,6 @@ date,action,ticker,name,reason
 2023-06-19,added,CRC,California Resources Corporation,TG was removed from the S&P 600 and replaced with CRC as it was no longer representative of the small-cap market space.
 2023-06-19,added,DAN,Dana Incorporated,DAN was moved from the S&P 400 as it was more representative of the small cap market space. PETS was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-19,added,DEI,Douglas Emmett,DEI was moved from the S&P 400 as it was more representative of the small cap market space. LPSN was removed from the S&P 600 as it was no longer representative of the small-cap market space.
-2023-06-19,added,DISH,Dish Network,DISH was moved from the S&P 500 as it was more representative of the small cap market space. CUTR was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-19,added,FULT,Fulton Financial Corporation,FULT was moved from the S&P 400 as it was more representative of the small cap market space. RYAM was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-19,added,MAC,Macerich,MAC was moved from the S&P 400 as it was more representative of the small cap market space. BOOM was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-19,added,MC,Moelis & Company,DOUG was removed from the S&P 600 and replaced with MC as it was no longer representative of the small-cap market space.
@@ -325,6 +324,7 @@ date,action,ticker,name,reason
 2023-06-19,added,UFPT,UFP Technologies,BIG was removed from the S&P 600 and replaced with UFPT as it was no longer representative of the small-cap market space.
 2023-06-19,added,VSCO,Victoria's Secret,VSCO was moved from the S&P 400 as it was more representative of the small cap market space. GCI was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-19,added,WLY,John Wiley & Sons,WLY was moved from the S&P 400 as it was more representative of the small cap market space. CMTL was removed from the S&P 600 as it was no longer representative of the small-cap market space.
+2023-06-20,added,DISH,Dish Network,index precedence: left sp500 on 2023-06-20; the source dated it 2023-06-19: DISH was moved from the S&P 500 as it was more representative of the small cap market space. CUTR was removed from the S&P 600 as it was no longer representative of the small-cap market space.
 2023-06-23,removed,ROCC,Ranger Oil,ABR replaced ROCC after it was acquired by Baytex Energy .
 2023-06-23,added,ABR,Arbor Realty Trust,ABR replaced ROCC after it was acquired by Baytex Energy .
 2023-07-03,removed,LOCO,El Pollo Loco,BorgWarner completed the corporate spin-off of PHINIA.
@@ -483,11 +483,11 @@ date,action,ticker,name,reason
 2024-04-22,added,CABO,Cable One,MDC was acquired by Sekisui House . CABO was moved from the S&P 400 to replace it as it was more representative of the small cap market space.
 2024-04-23,removed,KAMN,Kaman Corporation,CNS replaced KAMN after it was acquired by Arcline Investment Management.
 2024-04-23,added,CNS,Cohen & Steers,CNS replaced KAMN after it was acquired by Arcline Investment Management.
+2024-05-03,removed,AAON,AAON,"index precedence: joined sp400 on 2024-05-03; the source dated it 2024-05-08: MARA replaced AAON, which replaced Vistra Corp in the S&P 400 after it was moved to the S&P 500 ."
 2024-05-06,removed,AEL,American Equity Investment Life Holding Co.,IAC replaced AEL after it was acquired by Brookfield Reinsurance.
 2024-05-06,added,IAC,IAC Inc.,IAC replaced AEL after it was acquired by Brookfield Reinsurance.
 2024-05-07,removed,AGTI,Agiliti,DOCN replaced AGTI after it was acquired by Thomas H. Lee Partners .
 2024-05-07,added,DOCN,DigitalOcean,DOCN replaced AGTI after it was acquired by Thomas H. Lee Partners .
-2024-05-08,removed,AAON,AAON,"MARA replaced AAON, which replaced Vistra Corp in the S&P 400 after it was moved to the S&P 500 ."
 2024-05-08,added,MARA,Marathon Digital,"MARA replaced AAON, which replaced Vistra Corp in the S&P 400 after it was moved to the S&P 500 ."
 2024-05-14,removed,AMEH,,"derived from wiki revision diff (rev 1223794075 @ 2024-05-14, prev 2024-04-24)"
 2024-05-14,removed,TMST,,"derived from wiki revision diff (rev 1223794075 @ 2024-05-14, prev 2024-04-24)"
@@ -754,8 +754,6 @@ date,action,ticker,name,reason
 2025-12-22,added,PRIM,Primoris Services Corporation,"PRIM replaced SPXC, which replaced Comfort Systems USA in the S&P 400 after it was moved to the S&P 500 ."
 2025-12-22,added,SOLS,Solstice Advanced Materials,Market capitalization changes.
 2025-12-22,added,VAC,Marriott Vacations Worldwide,Market capitalization changes.
-2025-12-23,added,UA,,"derived from wiki revision diff (rev 1329058715 @ 2025-12-23, prev 2025-11-24)"
-2025-12-23,added,UAA,,"derived from wiki revision diff (rev 1329058715 @ 2025-12-23, prev 2025-11-24)"
 2025-12-26,removed,KAR,OPENLANE,Ticker symbol for OPENLANE changed from KAR to OPLN.
 2025-12-26,added,OPLN,OPENLANE,Ticker symbol for OPENLANE changed from KAR to OPLN.
 2026-01-07,removed,BDN,Brandywine Realty Trust,Comcast completed the corporate spin-off of Versant.
@@ -764,6 +762,8 @@ date,action,ticker,name,reason
 2026-01-26,added,WINA,Winmark,WINA replaced GES after it was acquired by Authentic Brands Group and the Rolling Stockholders.
 2026-01-30,removed,TTMI,TTM Technologies,"AMRX replaced TTMI, which replaced Civitas Resources in the S&P 400 after it was acquired by SM Energy ."
 2026-01-30,added,AMRX,Amneal Pharmaceuticals,"AMRX replaced TTMI, which replaced Civitas Resources in the S&P 400 after it was acquired by SM Energy ."
+2026-01-31,added,UA,,"index precedence: left sp400 on 2026-01-31; the source dated it 2025-12-23: derived from wiki revision diff (rev 1329058715 @ 2025-12-23, prev 2025-11-24)"
+2026-01-31,added,UAA,,"index precedence: left sp400 on 2026-01-31; the source dated it 2025-12-23: derived from wiki revision diff (rev 1329058715 @ 2025-12-23, prev 2025-11-24)"
 2026-02-02,removed,AEIS,Advanced Energy,"APLS replaced AEIS, which replaced Comerica in the S&P 400 after it was acquired by Fifth Third Bank ."
 2026-02-02,removed,ELME,Elme Communities,LZ replaced ELME after ELME announced ongoing liquidation activities and was no longer appropriate for the S&P 600 .
 2026-02-02,added,APLS,Apellis Pharmaceuticals,"APLS replaced AEIS, which replaced Comerica in the S&P 400 after it was acquired by Fifth Third Bank ."
@@ -920,6 +920,18 @@ date,action,ticker,name,reason
 2026-08-04,added,ADIG,ADI Global Distribution,Resideo completed the corporate spin-off of ADI Global Distribution.
 2026-08-31,removed,LEG,Leggett & Platt,TENB replaced LEG after it was acquired by Somnigroup International .
 2026-08-31,added,TENB,"Tenable, Inc.",TENB replaced LEG after it was acquired by Somnigroup International .
-2026-11-07,removed,MSGS,,"derived from wiki revision diff (rev 1384193689 @ 2026-11-07, prev 2026-10-22)"
-2026-11-07,added,MSGK,,"derived from wiki revision diff (rev 1384193689 @ 2026-11-07, prev 2026-10-22)"
-2026-12-07,removed,ALSK,,"reconciliation: absent from current roster, present after event walk"
+2026-09-21,removed,CORT,,index precedence: joined sp400 on 2026-09-21
+2026-09-21,removed,EAT,,index precedence: joined sp400 on 2026-09-21
+2026-10-06,removed,FORM,FormFactor,"WK replaced FORM, which replaced Twilio in the S&P 400 after it was moved to the S&P 500 ."
+2026-10-06,removed,QRVO,Qorvo,QRVO was acquired by Skyworks Solutions . OLN was moved from the S&P 400 to replace it as it was more representative of the small cap market space.
+2026-10-06,added,OLN,Olin Corporation,QRVO was acquired by Skyworks Solutions . OLN was moved from the S&P 400 to replace it as it was more representative of the small cap market space.
+2026-10-06,added,WK,Workiva,"WK replaced FORM, which replaced Twilio in the S&P 400 after it was moved to the S&P 500 ."
+2026-10-08,removed,BLFS,BioLife Solutions,FRSH replaced BLFS after it was acquired by Repligen .
+2026-10-08,added,FRSH,Freshworks,FRSH replaced BLFS after it was acquired by Repligen .
+2026-10-26,removed,MSGS,,rename → MSGK: Madison Square Garden Sports renamed MSG Knickerbockers at the 2026-10-26 distribution of MSG Rangers (8-K of 2026-10-27); NYSE ticker MSGK.
+2026-10-26,added,MSGK,,rename ← MSGS: Madison Square Garden Sports renamed MSG Knickerbockers at the 2026-10-26 distribution of MSG Rangers (8-K of 2026-10-27); NYSE ticker MSGK.
+2026-11-04,removed,GKOS,,index precedence: joined sp400 on 2026-11-04
+2026-12-02,removed,PAYC,Paycom,index precedence: joined sp400 on 2026-12-02
+2026-12-14,removed,ALSK,,"reconciliation: absent from current roster, present after event walk"
+2026-12-14,removed,CWEN.A,,"derived from wiki revision diff (rev 1391469849 @ 2026-12-14, prev 2026-12-07)"
+2026-12-14,added,RUSHB,,"derived from wiki revision diff (rev 1391469849 @ 2026-12-14, prev 2026-12-07)"

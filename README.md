@@ -248,9 +248,8 @@ The full reconciliation report lands in `data/build_log.md`.
     suspended it.
   - WW International sits in the S&P 400 as WTW from 2018-09-18 to
     2019-09-28, without a rename tag if it traded as WW by then.
-  - Late removals elsewhere: SIX and WWE; QRVO in the S&P 600 after its
-    2026-10-05 merger; INDV in the S&P 600 beside SUPN, the ticker its
-    merged company took on 2026-11-03.
+  - Late removals elsewhere: SIX and WWE; INDV in the S&P 600 beside
+    SUPN, the ticker its merged company took on 2026-11-03.
   - WBS leaves the S&P 400 on 2026-08-20, comes back on 2026-09-06 and
     leaves again on 2026-09-26, as the page flipped.
 
