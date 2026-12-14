@@ -98,13 +98,16 @@ band) live in `pitindex/_registry.py`. Trust-ordered sources per index:
    2026-08-11; both pages are still read and merged, so a revert of that
    split needs no code change. When a table id goes missing the table is
    located by its header signature instead.
-3. **`_renames.py`** — loads two curated CSVs:
+3. **`_renames.py`** — loads three curated CSVs:
    - `data/ticker_renames.csv` — ticker changes for continuing
      constituents (FB → META, BK → BNY, …). Global file; each rename is
      applied conditionally, only in the index holding the old ticker.
    - `data/manual_events.csv` — explicit add/remove events (with an
      `index` column) that fix known upstream errors (e.g. period-correct
      `LEH` for Lehman where the seed encodes `LEHMQ` throughout).
+   - `data/dropped_events.csv` — upstream events that never happened,
+     dropped before reconciliation (DESIGN.md §12). A curated rename also
+     stands for a same-day removal + addition pair of its tickers.
 
 **`_reconcile.py`** is the **reconciliation gate**: walks the seed
 forward through merged events (handling `renamed` events atomically,
@@ -112,6 +115,12 @@ with the runtime's own `apply`) and compares against the current
 Wikipedia roster. Fails the index if `diff_ratio > 5%`, or if any
 input carries a handle that is not a ticker (`_dataset.is_ticker`;
 DESIGN.md §3e). The build log lands in `data/build_log.md`.
+
+**`_precedence.py`** runs after every per-index gate, before the commit:
+a day a ticker is in two indices goes to the larger one
+(`_registry.PRECEDENCE`: sp500 > sp400 > sp600), and a gate refuses a
+build that would still leave a ticker in two indices on one day
+(DESIGN.md §11).
 
 Per index the commit writes under `pitindex/data/`:
 - `{key}_seed.csv` — initial roster at the index floor

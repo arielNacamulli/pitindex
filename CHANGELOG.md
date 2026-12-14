@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- No ticker is in two indices on the same day any more. A day the
+  sources list a ticker in two indices goes to the larger one (S&P 500,
+  then S&P 400, then S&P 600): the S&P 400 gives 8,811 member-days to
+  the S&P 500 (51 tickers, e.g. EW and CMG until 2013-11, ROL in
+  2018-2020), and the S&P 600 gives CORT, EAT, GKOS, PAYC and three more
+  to the S&P 400. The names those stale rows hid are not reconstructed
+  (README, limitations) (#5).
+- Ticker changes and removals EDGAR dates: DV → ATGE on 2017-05-24,
+  KORS → CPRI on 2019-01-02 (Michael Kors is no longer in the S&P 500
+  under both tickers in 2016-2018), RBC → RRX on 2021-10-05, WLTW → WTW
+  on 2022-01-10 with its rename tag back, MSGS → MSGK on 2026-10-26, and
+  HCC Insurance's S&P 400 removal on 2015-10-28. PX → LIN gets its
+  rename tag. The other lags of #4 are documented as source lags (#4).
+
+### Added
+- A build gate that refuses a ticker in two indices on the same day; with
+  `--keep-going` the refused index keeps its previous files (#5).
+- `data/dropped_events.csv`: upstream events the build drops as known
+  source errors (#4).
+- `build_metadata.json` counts per index the spans and days given to a
+  larger index (`precedence_clipped_spans`, `precedence_clipped_days`)
+  and the dropped source events (`source_events_dropped`).
+
+### Changed
+- A curated rename now stands for the same-day removal and addition a
+  source records for the same ticker change (#4).
+
 ## [0.2.3] - 2026-12-10
 
 Adds `get_changes`, the public view of the event log, and ships the

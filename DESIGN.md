@@ -352,3 +352,88 @@ queries load no build module.
   commits; left for Ariel to decide.
 - *Persist baselines in the cache*: faster repeated refreshes, but a
   cache baseline can outlive an upgrade and diverge from the shipped one.
+
+## 11. One index per ticker per day (2026-12-14)
+
+**Decision (Ariel, pitindex#5):** a day a ticker is listed in two
+physical indices goes to the larger one, in the order of
+`_registry.PRECEDENCE` (sp500, sp400, sp600), and a gate refuses a build
+that still lists a ticker in two indices on one day. This is sigma's D31
+rule, applied upstream so every consumer gets disjoint indices.
+
+**Mechanics** (`_build/_precedence.py`, called by `run` between the
+per-index gates and the commit):
+- Each index is read as membership spans (`_dataset.membership_spans`)
+  and clipped, in precedence order, against the final spans of the
+  indices before it: the smaller index's removal moves to the day the
+  ticker joined the larger one, its addition to the day it left, a span
+  inside the larger index's goes (seed included), and a stay in the
+  larger index splits the span. A moved or new event's `reason` starts
+  with `index precedence:` and quotes the date and reason the source
+  gave; untouched events are kept as they were. The current roster drops
+  a ticker the clip removed from the end of the log.
+- An index not rebuilt (`--index`, or one that failed with
+  `--keep-going`) is clipped against as its files stand and never
+  changed. An overlap can then survive only between a new build and an
+  index left as it was: the gate refuses the new build. Fail-fast
+  commits nothing; `--keep-going` gives the refused index its previous
+  files too and settles the others again.
+- The build log gets an `index precedence` section listing every clipped
+  span; each index's metadata section counts them
+  (`precedence_clipped_spans`, `precedence_clipped_days`).
+
+**Why:** S&P's indices are disjoint, so a ticker in two of them is an
+error on one side. Measured on the 0.2.3 data (build of 2026-12-07): 51
+tickers in both the S&P 500 and the S&P 400 on 8,811 calendar days. 21
+long spans are the S&P 400 page keeping names it no longer held (EW and
+CMG from the 2011 floor to 2013-11, ROL 2018-10 to 2020-12, …); 30 spans
+of 1 to 10 days are moves whose two sides are dated apart. The S&P 600
+had eight more against the S&P 400 (CORT, EAT, FORM, GKOS and PAYC
+still listed there after moving up in 2026) and DISH for one day against
+the S&P 500. The larger index is the right side on every one: the
+smaller index's page is the one that lags.
+
+**Limit:** the names the stale rows hid, the S&P 400's real members on
+those days, are not reconstructed. No free source dates them, and a
+guess would put a ticker where it may not belong. The S&P 400 holds as
+few as 391 names in 2011-2013.
+
+**Alternatives discarded:**
+- *Correct each span by hand in `manual_events.csv`*: 59 spans today,
+  more with every move dated apart, and nothing to stop the next one.
+- *Leave the overlap to consumers*: sigma already resolved it (D31), and
+  every other consumer of `sp1500` would list a ticker twice.
+- *Clip the index not rebuilt as well*: `--keep-going` promises a failed
+  index's files stay exactly as they were.
+
+## 12. Source errors and renames the sources record as pairs (2026-12-14)
+
+**Decision (pitindex#4):** two curated tools beside §4's renames and
+manual events:
+- `data/dropped_events.csv` (`index,date,action,ticker,reason`) names an
+  upstream event that never happened. The build drops a seed,
+  changes-table or revision-diff event matching `(date, action, ticker)`
+  in that index, and warns when one no longer matches; curated renames
+  and manual events are never dropped.
+- A curated rename stands for the same-day removal of its old ticker and
+  addition of its new one when a precise source (changes table or seed)
+  records both, and takes their name when it has none. Fills already
+  yielded to renames within their 120-day window (§3).
+
+**Why:** the issue's EDGAR-dated cases. The changes table records
+Willis Towers Watson's ticker change as a plain pair on 2022-01-10;
+walked first, the pair left the rename nothing to fire on, so 0.2.2
+lost its tag (0.2.1 had it at 2022-01-21, eleven days late). The
+fja05680 seed lists Michael Kors as KORS from 2013 and as CPRI from
+2016-01-04, drops KORS on 2018-09-19, and the NYSE symbol moved only on
+2019-01-02 (8-K of 2018-12-31): neither an addition nor a rename can
+undo a seed event, a drop can. The same rule gives PX → LIN its tag and
+retires the compensating LIN addition §4 had to add.
+
+**Data fix:** WLTW → WTW moves to 2022-01-10 (8-K of 2022-01-07); new
+renames DV → ATGE 2017-05-24, KORS → CPRI 2019-01-02, RBC → RRX
+2021-10-05, MSGS → MSGK 2026-10-26; HCC leaves the S&P 400 on
+2015-10-28 (merger and Form 25 of 2015-10-27); the seed's CPRI addition
+of 2016-01-04 and KORS removal of 2018-09-19 are dropped. The removal
+lags the issue dates only by Wikipedia revisions stay, documented in
+the README's limitations.

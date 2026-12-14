@@ -174,8 +174,8 @@ rationale behind each choice.
    derived baseline is committed under `data/{key}_revision_events.csv`
    and only its tail is extended on weekly rebuilds.
 
-**All indices — curated overrides**, two CSVs in `data/` that close gaps
-no upstream source captures:
+**All indices — curated overrides**, three CSVs in `data/` that correct
+what no upstream source gets right:
 
 - `data/ticker_renames.csv`: index members whose **ticker changed**
   (FB → META, BBT → TFC, BK → BNY, …). The file is global: a rename is
@@ -186,6 +186,24 @@ no upstream source captures:
   upstream data (e.g. the period-correct `LEH` ticker for Lehman
   Brothers, where the seed uses the post-bankruptcy notation `LEHMQ`
   throughout).
+- `data/dropped_events.csv`: upstream events that never happened, which
+  the build drops (the seed lists Michael Kors under `KORS` and `CPRI`
+  at once from 2016 to 2018).
+
+A curated rename also stands for the plain removal and addition an
+upstream source may record for the same ticker change on the same day,
+so the change keeps its `rename →` tag.
+
+**One index per ticker per day.** S&P's indices are disjoint, but the
+sources are not: the S&P 400 page kept names for years after they had
+joined the S&P 500, and the two sides of a move are often dated days
+apart. After every index has passed its gate, the build gives a day a
+ticker is listed in two indices to the larger one (S&P 500, then S&P
+400, then S&P 600): the smaller index's removal moves to the day the
+ticker joined the larger one, its addition to the day it left, and the
+moved event's `reason` says so (`index precedence: …`) with the date
+the source gave. A second gate then refuses any build that would still
+list a ticker in two indices on one day.
 
 Every build runs a per-index **reconciliation gate**: the seed roster is
 walked forward through the merged event log and compared against the
@@ -210,6 +228,35 @@ The full reconciliation report lands in `data/build_log.md`.
   The seed dataset uses post-event tickers for some delisted companies
   (`LEHMQ`, `WAMUQ`, `ABKFQ`, …). We patch the most prominent ones via
   `ticker_renames.csv` but coverage is best-effort. PRs welcome.
+- **The S&P 400 runs a few names short where its page lagged.** The
+  page listed 21 names for months or years after they had joined the
+  S&P 500 (EW, CMG, DLTR and PRGO from the 2011 floor to 2013-11, ROL
+  2018-10 to 2020-12, ATO 2019-02 to 2020-12, …; pitindex#5). Those days
+  go to the S&P 500, but the real S&P 400 members the stale rows hid are
+  not reconstructed: no free source dates them. The S&P 400 holds as
+  few as 391 names in 2011-2013, 394 in 2015 and 395 in 2019.
+- **Known source lags, not corrected.** Dated by Wikipedia revisions
+  rather than by EDGAR, so they stay as the sources have them
+  (pitindex#4):
+  - S&P 400 removals about 30 days late around 2015 (ANN, CBST, CNW,
+    CVD, HME, IRF, OCR, RFMD, THOR) and up to 2016-12-31 (INFA, ROSE,
+    RKT); the additions that replaced them lag with them.
+  - Stale ticker-shaped rows in the late-2020 S&P 400 revisions
+    (2020-10-30 to 2020-12-29): AKRX, BID, FII, HPT, ISCA, VSM and GWR
+    in; FHI, GWRS, MRCY, NKTR, SEDG and SVC out.
+  - Valspar (VAL) leaves the S&P 400 on 2017-06-02, a day after NYSE
+    suspended it.
+  - WW International sits in the S&P 400 as WTW from 2018-09-18 to
+    2019-09-28, without a rename tag if it traded as WW by then.
+  - Late removals elsewhere: SIX and WWE; QRVO in the S&P 600 after its
+    2026-10-05 merger; INDV in the S&P 600 beside SUPN, the ticker its
+    merged company took on 2026-11-03.
+  - WBS leaves the S&P 400 on 2026-08-20, comes back on 2026-09-06 and
+    leaves again on 2026-09-26, as the page flipped.
+
+  The cases EDGAR dates (an 8-K or a Form 25) are corrected in the
+  curated files: HCC's removal, and the DV → ATGE, KORS → CPRI,
+  RBC → RRX, WLTW → WTW and MSGS → MSGK renames.
 - **No CIK for sp400 members.** The S&P 400 Wikipedia page does not
   publish a CIK column (the 500 and 600 pages do).
 - **No index weights.** Weights require contemporaneous market-cap and
@@ -233,7 +280,8 @@ date,old_ticker,new_ticker,reason
 
 Then re-run `pitindex build` and commit the regenerated
 files in `pitindex/data/`. The same applies to `data/manual_events.csv`
-for genuine add/remove events that neither upstream captures.
+for genuine add/remove events that neither upstream captures, and to
+`data/dropped_events.csv` for upstream events that never happened.
 
 ## License
 
