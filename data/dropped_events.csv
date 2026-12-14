@@ -1,0 +1,3 @@
+index,date,action,ticker,reason
+sp500,2016-01-04,added,CPRI,"fja05680 lists Michael Kors under CPRI from 2016-01-04 beside KORS: one company under two tickers. It traded as KORS until the 2019-01-02 rename to CPRI (8-K of 2018-12-31), in ticker_renames.csv (pitindex#4)."
+sp500,2018-09-19,removed,KORS,"The same seed error: Michael Kors stayed in the S&P 500 until 2020-05-12, as CPRI from 2019-01-02 (pitindex#4)."
