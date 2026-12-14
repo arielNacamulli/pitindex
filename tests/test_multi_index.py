@@ -13,11 +13,17 @@ import pytest
 
 import pitindex
 from pitindex._api import _index
+from pitindex._registry import PRECEDENCE
 
 
 def test_registry_exports():
     assert pitindex.PHYSICAL_INDICES == ("sp500", "sp400", "sp600")
     assert "sp1500" in pitindex.ALL_INDICES
+
+
+def test_precedence_orders_every_physical_index_by_size():
+    assert PRECEDENCE == ("sp500", "sp400", "sp600")
+    assert sorted(PRECEDENCE) == sorted(pitindex.PHYSICAL_INDICES)
 
 
 def test_unknown_index_raises():

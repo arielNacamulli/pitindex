@@ -29,16 +29,16 @@ from __future__ import annotations
 import datetime as dt
 import json
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import unquote
 
 from loguru import logger as log
 
-from .._dataset import METADATA_FILE, CurrentEntry, IndexData, is_ticker, write_index
-from .._registry import PHYSICAL_INDICES, SPECS, IndexSpec
+from .._dataset import METADATA_FILE, CurrentEntry, IndexData, index_files, is_ticker, read_index, write_index
+from .._registry import PHYSICAL_INDICES, PRECEDENCE, SPECS, IndexSpec
 
-from . import _reconcile, _renames, _sec, _seed, _wiki, _wikirev
+from . import _precedence, _reconcile, _renames, _sec, _seed, _wiki, _wikirev
 from ._reconcile import ReconciliationError, ReconciliationReport
 from ._sources import LiveSources, Sources
 from ._wiki import ChangeEvent, Constituent
@@ -46,6 +46,7 @@ from ._wikirev import RevisionBaseline
 
 RENAMES_FILE = "ticker_renames.csv"
 MANUAL_FILE = "manual_events.csv"
+DROPPED_FILE = "dropped_events.csv"
 LOG_FILE = "build_log.md"
 
 # A revision-diff fill event is suppressed when a precise-dated event for
@@ -61,10 +62,11 @@ class Inputs:
     renames: tuple[ChangeEvent, ...] = ()  # global: each fires only where the old ticker is held
     manual: dict[str, tuple[ChangeEvent, ...]] = field(default_factory=dict)  # per index
     baselines: dict[str, RevisionBaseline] = field(default_factory=dict)  # per wiki_revision index
+    dropped: dict[str, tuple[ChangeEvent, ...]] = field(default_factory=dict)  # per index: source errors
 
     @classmethod
     def load(cls, directory: Path) -> Inputs:
-        """Read ``ticker_renames.csv``, ``manual_events.csv`` and the revision baselines."""
+        """Read ``ticker_renames.csv``, ``manual_events.csv``, ``dropped_events.csv`` and the baselines."""
         baselines = {key: RevisionBaseline.load(directory, key) for key in SPECS}
         return cls(
             renames=tuple(_renames.load_renames(directory / RENAMES_FILE)),
@@ -72,6 +74,9 @@ class Inputs:
                 key: tuple(_renames.load_manual_events(directory / MANUAL_FILE, index=key)) for key in SPECS
             },
             baselines={key: b for key, b in baselines.items() if b is not None},
+            dropped={
+                key: tuple(_renames.load_dropped_events(directory / DROPPED_FILE, index=key)) for key in SPECS
+            },
         )
 
 
@@ -204,6 +209,48 @@ def _dedupe_fill_events(
     return kept
 
 
+def _drop_source_errors(
+    key: str, precise: list[ChangeEvent], fills: list[ChangeEvent], errors: Iterable[ChangeEvent]
+) -> tuple[list[ChangeEvent], list[ChangeEvent], int]:
+    """Drop the source events ``dropped_events.csv`` names for this index; warn about those it no longer finds."""
+    wanted = {(e.date, e.action, e.ticker) for e in errors}
+    if not wanted:
+        return precise, fills, 0
+    found = {(e.date, e.action, e.ticker) for e in precise + fills} & wanted
+    for date, action, ticker in sorted(wanted - found):
+        log.warning("[{}] {}: no source event {} {} on {} to drop", key, DROPPED_FILE, action, ticker, date)
+    kept_precise = [e for e in precise if (e.date, e.action, e.ticker) not in wanted]
+    kept_fills = [e for e in fills if (e.date, e.action, e.ticker) not in wanted]
+    n = len(precise) + len(fills) - len(kept_precise) - len(kept_fills)
+    log.info("[{}] Dropped {} source events named in {}", key, n, DROPPED_FILE)
+    return kept_precise, kept_fills, n
+
+
+def _renames_supersede(
+    renames: list[ChangeEvent], precise: list[ChangeEvent]
+) -> tuple[list[ChangeEvent], list[ChangeEvent]]:
+    """Let a curated rename stand for the same-day removal of its old ticker and addition of its new one.
+
+    The changes table (and the seed's snapshot diffs) record some ticker
+    changes as a plain removal and addition on the rename's day (WLTW → WTW,
+    2022-01-10). Walked first, they leave the rename nothing to fire on, and
+    the change ships without its ``rename →`` tag. A rename takes the name
+    of the pair it replaces when it has none.
+    """
+    by_key: dict[tuple[str, str, str], list[ChangeEvent]] = {}
+    for e in precise:
+        if e.origin is None and e.action in {"added", "removed"}:
+            by_key.setdefault((e.date, e.action, e.ticker), []).append(e)
+    superseded: set[int] = set()
+    out: list[ChangeEvent] = []
+    for r in renames:
+        pair = by_key.get((r.date, "removed", r.ticker), []) + by_key.get((r.date, "added", r.new_ticker or ""), [])
+        superseded.update(id(e) for e in pair)
+        name = r.name or next((e.name for e in pair if e.name), None)
+        out.append(replace(r, name=name) if name != r.name else r)
+    return out, [e for e in precise if id(e) not in superseded]
+
+
 def build_index(
     spec: IndexSpec,
     sources: Sources,
@@ -287,7 +334,10 @@ def build_index(
         raise ValueError(f"Unknown seed strategy {spec.seed_strategy!r}")
 
     # -- 3. Curated overrides -------------------------------------------------
-    rename_events = list(inputs.renames)
+    primary_events, fill_events, dropped = _drop_source_errors(
+        key, primary_events, fill_events, inputs.dropped.get(key, ())
+    )
+    rename_events, primary_events = _renames_supersede(list(inputs.renames), primary_events)
     manual_events = list(inputs.manual.get(key, ()))
 
     # -- 3b. Revision-diff fills only where nothing precise explains them ----
@@ -323,6 +373,7 @@ def build_index(
         "diff_ratio": report.diff_ratio,
         "synthetic_events": report.synthetic_events_added,
         "renames_applied": report.renames_applied,
+        "source_events_dropped": dropped,
         "cik_corrected_from_sec": cik_corrected,
         "cik_filled_from_sec": cik_filled,
     }
@@ -417,6 +468,10 @@ def run(
         built.append(b)
         sections.append(f"# {key}\n\n" + _reconcile.render_report_md(b.report))
 
+    if built and (keep_going or not failed):
+        built, refused, section = _settle(built, dest, keep_going=keep_going, today=today)
+        failed += refused
+        sections.append(section)
     if keep_going or not failed:
         commit(built, dest, built_at=built_at)
     dest.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -435,6 +490,90 @@ def run(
             dest.data_dir,
         )
     return tuple(failed)
+
+
+def _settle(
+    built: list[IndexBuild], dest: Destination, *, keep_going: bool, today: dt.date
+) -> tuple[list[IndexBuild], list[str], str]:
+    """Give each day a ticker is in two indices to the larger one, then refuse what still overlaps.
+
+    Each build is clipped against the indices before it in ``PRECEDENCE``:
+    their new build, or the files ``dest`` holds for one not rebuilt. An
+    overlap can survive only against an index left as it was, and the build
+    that creates it is refused: with ``keep_going`` it keeps its previous
+    files and the others are settled again; otherwise nothing is committed.
+    Returns the settled builds, the refused keys and the build-log section.
+    """
+    pending = {b.key: b for b in built}
+    existing = {key: _existing_index(dest, key) for key in PHYSICAL_INDICES if key not in pending}
+    refused: list[str] = []
+    clashes: list[_precedence.Overlap] = []
+    while True:
+        final: dict[str, IndexData] = {}
+        settled: dict[str, IndexBuild] = {}
+        clips: dict[str, list[_precedence.Clip]] = {}
+        for key in PRECEDENCE:
+            b = pending.get(key)
+            if b is None:
+                previous = existing.get(key)
+                if previous is not None:
+                    final[key] = previous
+                continue
+            data, clips[key] = _precedence.clip(key, b.data, dict(final))
+            final[key] = data
+            meta = {
+                **b.meta,
+                "events_count": len(data.events),
+                "precedence_clipped_spans": len(clips[key]),
+                "precedence_clipped_days": sum(c.days(today) for c in clips[key]),
+            }
+            settled[key] = replace(b, data=data, meta=meta)
+        clash = [o for o in _precedence.overlaps(final) if o.first in pending or o.second in pending]
+        if not clash:
+            break
+        clashes += clash
+        culprits = sorted({o.first if o.first in pending else o.second for o in clash})
+        log.error("A ticker in two indices on the same day; refusing {}: {}", culprits, clash[0].describe())
+        refused += culprits
+        if not keep_going:
+            return [], refused, _render_precedence(clips, clashes, refused, today)
+        for key in culprits:
+            pending.pop(key)
+            existing[key] = _existing_index(dest, key)
+    kept = [settled[b.key] for b in built if b.key in settled]
+    return kept, refused, _render_precedence(clips, clashes, refused, today)
+
+
+def _existing_index(dest: Destination, key: str) -> IndexData | None:
+    """The files ``dest`` holds for ``key`` (None when it has none)."""
+    if not all((dest.data_dir / name).is_file() for name in index_files(key)):
+        return None
+    return read_index(key, lambda name: (dest.data_dir / name).open(encoding="utf-8"))
+
+
+def _render_precedence(
+    clips: dict[str, list[_precedence.Clip]],
+    clashes: list[_precedence.Overlap],
+    refused: list[str],
+    today: dt.date,
+) -> str:
+    order = " > ".join(PRECEDENCE)
+    lines = [
+        "# index precedence",
+        "",
+        f"A day a ticker is listed in two indices goes to the larger one ({order}; DESIGN.md §11).",
+    ]
+    for key, cl in clips.items():
+        days = sum(c.days(today) for c in cl)
+        lines += ["", f"## {key}: {len(cl)} spans, {days} member-days given to a larger index", ""]
+        for c in sorted(cl, key=lambda c: (c.start, c.ticker)):
+            last = f"{c.end - dt.timedelta(days=1)}" if c.end else "onwards"
+            n = c.days(today)
+            lines.append(f"- {c.ticker} {c.start} → {last} ({n} day{'s' if n != 1 else ''}) to {c.to}")
+    if clashes:
+        lines += ["", f"## Refused: {', '.join(refused)} (a ticker in two indices on the same day)", ""]
+        lines += [f"- {o.describe()}" for o in clashes]
+    return "\n".join(lines) + "\n"
 
 
 def refresh(cache_dir: Path, *, sources: Sources | None = None, inputs: Inputs | None = None) -> None:

@@ -98,4 +98,32 @@ def load_manual_events(path: Path, index: str = "sp500") -> list[ChangeEvent]:
     return out
 
 
-__all__ = ["load_manual_events", "load_renames"]
+def load_dropped_events(path: Path, index: str) -> list[ChangeEvent]:
+    """Load the upstream events this index's build must drop: known source errors.
+
+    ``data/dropped_events.csv`` (``index,date,action,ticker,reason``) names
+    an add or a remove a source records that never happened, such as the
+    fja05680 seed listing Michael Kors under KORS and CPRI at once. The
+    build drops a seed, changes-table or revision-diff event matching
+    ``(date, action, ticker)``; curated renames and manual events are
+    never dropped. Unlike ``manual_events.csv`` the index is required.
+    """
+    if not path.exists():
+        return []
+    out: list[ChangeEvent] = []
+    with path.open("r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if (row.get("index") or "").strip().lower() != index:
+                continue
+            date = (row.get("date") or "").strip()
+            action = (row.get("action") or "").strip().lower()
+            ticker = (row.get("ticker") or "").strip().upper()
+            if not (date and ticker) or action not in {"added", "removed"}:
+                log.warning("Skipping malformed dropped event {}", dict(row))
+                continue
+            out.append(ChangeEvent(date, action, ticker, None, (row.get("reason") or "").strip() or None))
+    log.info("Loaded {} dropped events for {} from {}", len(out), index, path)
+    return out
+
+
+__all__ = ["load_dropped_events", "load_manual_events", "load_renames"]

@@ -36,7 +36,7 @@ def test_update_without_the_build_extra_says_how_to_get_it(monkeypatch):
 
 def _build_inputs() -> list[str]:
     """Every file under data/ the build reads, per the index list."""
-    names = ["ticker_renames.csv", "manual_events.csv"]
+    names = ["ticker_renames.csv", "manual_events.csv", "dropped_events.csv"]
     for key, spec in SPECS.items():
         if spec.seed_strategy == "wiki_revision":
             names += [f"{key}_revision_events.csv", f"{key}_revision_state.json"]

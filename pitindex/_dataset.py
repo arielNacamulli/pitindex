@@ -115,6 +115,34 @@ def roster_at(seed: Iterable[str], events: Iterable[Event], as_of: dt.date) -> s
     return roster
 
 
+@dataclass(frozen=True)
+class Span:
+    """One stretch of membership: a member at the end of every day in ``[start, end)``."""
+
+    ticker: str
+    start: dt.date
+    end: dt.date | None  # None: still a member at the end of the log
+    opened_by: Event | None  # None: the seed roster
+    closed_by: Event | None  # None: still open
+
+
+def membership_spans(data: IndexData) -> list[Span]:
+    """The log as membership spans, by ticker then start; an event that does not apply opens or closes nothing."""
+    roster = set(data.seed)
+    opened: dict[str, tuple[dt.date, Event | None]] = dict.fromkeys(data.seed, (data.seed_date, None))
+    spans: list[Span] = []
+    for ev in sorted(data.events, key=event_order):
+        if not apply(roster, ev.action, ev.ticker):
+            continue
+        if ev.action == "added":
+            opened[ev.ticker] = (ev.date, ev)
+        else:
+            start, by = opened.pop(ev.ticker)
+            spans.append(Span(ev.ticker, start, ev.date, by, ev))
+    spans += [Span(t, start, None, by, None) for t, (start, by) in opened.items()]
+    return sorted(spans, key=lambda s: (s.ticker, s.start))
+
+
 # --- files -------------------------------------------------------------------
 
 
@@ -218,10 +246,12 @@ __all__ = [
     "CurrentEntry",
     "Event",
     "IndexData",
+    "Span",
     "apply",
     "event_order",
     "index_files",
     "is_ticker",
+    "membership_spans",
     "read_index",
     "roster_at",
     "write_index",

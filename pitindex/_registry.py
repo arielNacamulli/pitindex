@@ -63,6 +63,12 @@ SPECS: dict[str, IndexSpec] = {
 }
 
 PHYSICAL_INDICES: tuple[str, ...] = tuple(SPECS)
+
+# S&P's indices are disjoint, so a ticker the sources list in two of them on
+# one day is a lag or an error on one side. The build gives such a day to the
+# index that comes first here, the larger one, and refuses a log that still
+# lists a ticker twice (DESIGN.md §11).
+PRECEDENCE: tuple[str, ...] = ("sp500", "sp400", "sp600")
 COMPOSITE_INDICES: dict[str, tuple[str, ...]] = {"sp1500": PHYSICAL_INDICES}
 ALL_INDICES: tuple[str, ...] = (*PHYSICAL_INDICES, *COMPOSITE_INDICES)
 
@@ -86,6 +92,7 @@ __all__ = [
     "COMPOSITE_INDICES",
     "DISPLAY_NAMES",
     "PHYSICAL_INDICES",
+    "PRECEDENCE",
     "SPECS",
     "IndexSpec",
     "validate_index",

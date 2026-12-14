@@ -66,6 +66,7 @@ packages = ["pitindex"]
 # corrections and the committed revision baselines it resumes from.
 "data/ticker_renames.csv" = "pitindex/_build/inputs/ticker_renames.csv"
 "data/manual_events.csv" = "pitindex/_build/inputs/manual_events.csv"
+"data/dropped_events.csv" = "pitindex/_build/inputs/dropped_events.csv"
 "data/sp400_revision_events.csv" = "pitindex/_build/inputs/sp400_revision_events.csv"
 "data/sp400_revision_state.json" = "pitindex/_build/inputs/sp400_revision_state.json"
 "data/sp600_revision_events.csv" = "pitindex/_build/inputs/sp600_revision_events.csv"
