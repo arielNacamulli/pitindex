@@ -1043,5 +1043,5 @@ date,action,ticker,name,reason
 2026-12-02,added,SN,SharkNinja,"A consortium, including Global Infrastructure Partners and EQT Infrastructure, acquired AES Corp."
 2026-12-04,removed,TECH,Bio-Techne,Merck KGaA acquired Bio-Techne.
 2026-12-04,added,RKT,Rocket Companies,Merck KGaA acquired Bio-Techne.
-2026-12-14,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
-2026-12-14,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"
+2026-12-15,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
+2026-12-15,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"

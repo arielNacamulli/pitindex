@@ -2,7 +2,7 @@
 
 # Reconciliation Report
 
-- Window: **2004-12-30 → 2026-12-14**
+- Window: **2004-12-30 → 2026-12-15**
 - Seed roster size: **495**
 - Current Wikipedia roster size: **503**
 - Roster size after walking events: **503**
@@ -45,7 +45,7 @@ EQR, PSKY
 
 # Reconciliation Report
 
-- Window: **2011-11-20 → 2026-12-14**
+- Window: **2011-11-20 → 2026-12-15**
 - Seed roster size: **400**
 - Current Wikipedia roster size: **400**
 - Roster size after walking events: **400**
@@ -104,7 +104,7 @@ _none_
 
 # Reconciliation Report
 
-- Window: **2021-03-31 → 2026-12-14**
+- Window: **2021-03-31 → 2026-12-15**
 - Seed roster size: **601**
 - Current Wikipedia roster size: **603**
 - Roster size after walking events: **604**
@@ -199,13 +199,13 @@ A day a ticker is listed in two indices goes to the larger one (sp500 > sp400 > 
 - XEC 2020-02-27 → 2020-03-02 (5 days) to sp500
 - OKTA 2026-10-30 → 2026-11-03 (5 days) to sp500
 
-## sp600: 8 spans, 304 member-days given to a larger index
+## sp600: 8 spans, 308 member-days given to a larger index
 
 - DISH 2023-06-19 → 2023-06-19 (1 day) to sp500
 - AAON 2024-05-03 → 2024-05-07 (5 days) to sp400
 - UA 2025-12-23 → 2026-01-30 (39 days) to sp400
 - UAA 2025-12-23 → 2026-01-30 (39 days) to sp400
-- CORT 2026-09-21 → onwards (84 days) to sp400
-- EAT 2026-09-21 → onwards (84 days) to sp400
-- GKOS 2026-11-04 → onwards (40 days) to sp400
-- PAYC 2026-12-02 → onwards (12 days) to sp400
+- CORT 2026-09-21 → onwards (85 days) to sp400
+- EAT 2026-09-21 → onwards (85 days) to sp400
+- GKOS 2026-11-04 → onwards (41 days) to sp400
+- PAYC 2026-12-02 → onwards (13 days) to sp400
