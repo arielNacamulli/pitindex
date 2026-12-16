@@ -239,7 +239,7 @@ The full reconciliation report lands in `data/build_log.md`.
   rather than by EDGAR, so they stay as the sources have them
   (pitindex#4):
   - S&P 400 removals about 30 days late around 2015 (ANN, CBST, CNW,
-    CVD, HME, IRF, OCR, RFMD, THOR) and up to 2016-12-31 (INFA, ROSE,
+    CVD, HME, IRF, OCR, PL, RFMD, THOR) and up to 2016-12-31 (INFA, ROSE,
     RKT); the additions that replaced them lag with them.
   - Stale ticker-shaped rows in the late-2020 S&P 400 revisions
     (2020-10-30 to 2020-12-29): AKRX, BID, FII, HPT, ISCA, VSM and GWR
