@@ -541,7 +541,6 @@ date,action,ticker,name,reason
 2017-03-16,removed,SNPS,Synopsys,Synopsys replaced Harman International Industries in the S&P 500.
 2017-03-16,added,GEO,GEO Group,Synopsys replaced Harman International Industries in the S&P 500.
 2017-03-20,removed,AMD,Advanced Micro Devices,Market capitalization changes.
-2017-03-20,removed,ARE,Alexandria Real Estate Equities,Market capitalization changes.
 2017-03-20,removed,DNR,Denbury Resources,Market capitalization changes.
 2017-03-20,removed,FOSL,Fossil Group,Market capitalization changes.
 2017-03-20,removed,RJF,Raymond James Financial,Market capitalization changes.
@@ -1580,3 +1579,4 @@ date,action,ticker,name,reason
 2026-12-02,added,PAYC,Paycom,Market capitalization change.
 2026-12-06,removed,TCBI,,"derived from wiki revision diff (rev 1389982048 @ 2026-12-06, prev 2026-11-19)"
 2026-12-06,added,TXCP,,"derived from wiki revision diff (rev 1389982048 @ 2026-12-06, prev 2026-11-19)"
+2026-12-21,removed,ROIV,Roivant Sciences,index precedence: joined sp500 on 2026-12-21

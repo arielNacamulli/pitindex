@@ -930,8 +930,10 @@ date,action,ticker,name,reason
 2026-10-08,added,FRSH,Freshworks,FRSH replaced BLFS after it was acquired by Repligen .
 2026-10-26,removed,MSGS,,rename → MSGK: Madison Square Garden Sports renamed MSG Knickerbockers at the 2026-10-26 distribution of MSG Rangers (8-K of 2026-10-27); NYSE ticker MSGK.
 2026-10-26,added,MSGK,,rename ← MSGS: Madison Square Garden Sports renamed MSG Knickerbockers at the 2026-10-26 distribution of MSG Rangers (8-K of 2026-10-27); NYSE ticker MSGK.
+2026-10-28,removed,ACA,Arcosa,HHH replaced ACA after it was acquired by CRH plc .
+2026-10-28,added,HHH,Howard Hughes Holdings,HHH replaced ACA after it was acquired by CRH plc .
 2026-11-04,removed,GKOS,,index precedence: joined sp400 on 2026-11-04
 2026-12-02,removed,PAYC,Paycom,index precedence: joined sp400 on 2026-12-02
 2026-12-14,removed,CWEN.A,,"derived from wiki revision diff (rev 1391469849 @ 2026-12-14, prev 2026-12-07)"
 2026-12-14,added,RUSHB,,"derived from wiki revision diff (rev 1391469849 @ 2026-12-14, prev 2026-12-07)"
-2026-12-15,removed,ALSK,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,removed,ALSK,,"reconciliation: absent from current roster, present after event walk"

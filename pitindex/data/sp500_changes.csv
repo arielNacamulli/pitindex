@@ -1,4 +1,6 @@
 date,action,ticker,name,reason
+2004-12-30,added,ARE,Alexandria Real Estate Equities,"reconciliation: present in current roster, absent from event walk"
+2004-12-30,added,MOS,Mosaic Company (The),"reconciliation: present in current roster, absent from event walk"
 2004-12-30,added,SKYD,Skydance,"reconciliation: present in current roster, absent from event walk"
 2004-12-30,added,VMRK,Vivmark Residential,"reconciliation: present in current roster, absent from event walk"
 2005-01-03,removed,LEHMQ,,rename → LEH: Bootstrap-time rename: the upstream seed dataset uses the post-bankruptcy ticker LEHMQ for Lehman Brothers throughout. Rename to the period-correct LEH at start_date so PIT queries return LEH while the company was a member.
@@ -1043,5 +1045,11 @@ date,action,ticker,name,reason
 2026-12-02,added,SN,SharkNinja,"A consortium, including Global Infrastructure Partners and EQT Infrastructure, acquired AES Corp."
 2026-12-04,removed,TECH,Bio-Techne,Merck KGaA acquired Bio-Techne.
 2026-12-04,added,RKT,Rocket Companies,Merck KGaA acquired Bio-Techne.
-2026-12-15,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
-2026-12-15,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,removed,ARE,Alexandria Real Estate Equities,Market capitalization changes.
+2026-12-21,removed,EQR,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,removed,LNG,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,removed,MOS,Mosaic,Market capitalization changes.
+2026-12-21,removed,PSKY,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,removed,ROIV,,"reconciliation: absent from current roster, present after event walk"
+2026-12-21,added,LNG,Cheniere Energy,Market capitalization changes.
+2026-12-21,added,ROIV,Roivant Sciences,Market capitalization changes.

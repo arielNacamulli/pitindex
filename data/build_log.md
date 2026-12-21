@@ -2,22 +2,22 @@
 
 # Reconciliation Report
 
-- Window: **2004-12-30 → 2026-12-15**
+- Window: **2004-12-30 → 2026-12-21**
 - Seed roster size: **495**
 - Current Wikipedia roster size: **503**
 - Roster size after walking events: **503**
-- Diff ratio vs. current: **1.99%**
-- Synthetic events inserted: **4**
+- Diff ratio vs. current: **2.78%**
+- Synthetic events inserted: **8**
 - Renames applied / skipped (other-index no-ops): **33 / 7**
 - Fill no-ops (revision-diff events on already-consistent state): **0**
 
 ## Invalid 'added' on existing ticker (2)
 
 - 2019-03-19  FOX
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 165: March 19, 2019 | FOX | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 167: March 19, 2019 | FOX | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
   - last applied: `2015-09-21 added: derived from seed snapshot diff`
 - 2019-03-19  FOXA
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 164: March 19, 2019 | FOXA | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 166: March 19, 2019 | FOXA | Fox Corporation |  |  | Fox Corporation was added following its spin-off from 21st Century Fox. | `
 
 ## Invalid 'removed' on missing ticker (4)
 
@@ -28,24 +28,24 @@
   - this event: `derived from seed snapshot diff`
   - last applied: `2005-01-03 renamed: Bootstrap-time rename: the upstream seed dataset uses the post-bankruptcy ticker LEHMQ for Lehman Brothers throughout. Rename to the period-correct LEH at start_date so PIT queries return LEH while the company was a member.`
 - 2019-03-20  TFCF
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 163: March 20, 2019 |  |  | TFCF | 21st Century Fox | 21st Century Fox's Class B shares changed ticker from FOX to TFCF effective March 19; the company was removed f`
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 165: March 20, 2019 |  |  | TFCF | 21st Century Fox | 21st Century Fox's Class B shares changed ticker from FOX to TFCF effective March 19; the company was removed f`
 - 2019-03-20  TFCFA
-  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 162: March 20, 2019 |  |  | TFCFA | 21st Century Fox | 21st Century Fox's Class A shares changed ticker from FOXA to TFCFA effective March 19; the company was remove`
+  - this event: `Historical_components_of_the_S&P_500 · table 1 · row 164: March 20, 2019 |  |  | TFCFA | 21st Century Fox | 21st Century Fox's Class A shares changed ticker from FOXA to TFCFA effective March 19; the company was remove`
 
-## Missing from event walk (synthetic add at start_date) (2)
+## Missing from event walk (synthetic add at start_date) (4)
 
-SKYD, VMRK
+ARE, MOS, SKYD, VMRK
 
-## Extra from event walk (synthetic remove at end_date) (2)
+## Extra from event walk (synthetic remove at end_date) (4)
 
-EQR, PSKY
+EQR, LNG, PSKY, ROIV
 
 
 # sp400
 
 # Reconciliation Report
 
-- Window: **2011-11-20 → 2026-12-15**
+- Window: **2011-11-20 → 2026-12-21**
 - Seed roster size: **400**
 - Current Wikipedia roster size: **400**
 - Roster size after walking events: **400**
@@ -104,7 +104,7 @@ _none_
 
 # Reconciliation Report
 
-- Window: **2021-03-31 → 2026-12-15**
+- Window: **2021-03-31 → 2026-12-21**
 - Seed roster size: **601**
 - Current Wikipedia roster size: **603**
 - Roster size after walking events: **604**
@@ -145,8 +145,9 @@ A day a ticker is listed in two indices goes to the larger one (sp500 > sp400 > 
 ## sp500: 0 spans, 0 member-days given to a larger index
 
 
-## sp400: 51 spans, 8811 member-days given to a larger index
+## sp400: 53 spans, 10758 member-days given to a larger index
 
+- ARE 2011-11-20 → 2017-03-19 (1947 days) to sp500
 - CMG 2011-11-20 → 2013-11-19 (731 days) to sp500
 - EW 2011-11-20 → 2013-11-19 (731 days) to sp500
 - JEF 2011-11-20 → 2013-02-27 (466 days) to sp500
@@ -198,14 +199,15 @@ A day a ticker is listed in two indices goes to the larger one (sp500 > sp400 > 
 - TRIP 2019-12-13 → 2019-12-22 (10 days) to sp500
 - XEC 2020-02-27 → 2020-03-02 (5 days) to sp500
 - OKTA 2026-10-30 → 2026-11-03 (5 days) to sp500
+- ROIV 2026-12-21 → onwards (0 days) to sp500
 
-## sp600: 8 spans, 308 member-days given to a larger index
+## sp600: 8 spans, 332 member-days given to a larger index
 
 - DISH 2023-06-19 → 2023-06-19 (1 day) to sp500
 - AAON 2024-05-03 → 2024-05-07 (5 days) to sp400
 - UA 2025-12-23 → 2026-01-30 (39 days) to sp400
 - UAA 2025-12-23 → 2026-01-30 (39 days) to sp400
-- CORT 2026-09-21 → onwards (85 days) to sp400
-- EAT 2026-09-21 → onwards (85 days) to sp400
-- GKOS 2026-11-04 → onwards (41 days) to sp400
-- PAYC 2026-12-02 → onwards (13 days) to sp400
+- CORT 2026-09-21 → onwards (91 days) to sp400
+- EAT 2026-09-21 → onwards (91 days) to sp400
+- GKOS 2026-11-04 → onwards (47 days) to sp400
+- PAYC 2026-12-02 → onwards (19 days) to sp400
